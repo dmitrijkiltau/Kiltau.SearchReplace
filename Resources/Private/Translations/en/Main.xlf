@@ -45,7 +45,7 @@
         <source>All sites</source>
       </trans-unit>
       <trans-unit id="filter.label" xml:space="preserve">
-        <source>Filters</source>
+        <source>Filter</source>
       </trans-unit>
 
       <trans-unit id="form.search" xml:space="preserve">
@@ -89,7 +89,7 @@
       </trans-unit>
 
       <trans-unit id="page.open" xml:space="preserve">
-        <source>Open page</source>
+        <source>Open in editor</source>
       </trans-unit>
 
       <trans-unit id="hidden" xml:space="preserve">

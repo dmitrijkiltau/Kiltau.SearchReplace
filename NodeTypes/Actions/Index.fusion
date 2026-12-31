@@ -1,41 +1,35 @@
 Kiltau.SearchReplace.SearchReplaceController.index = Neos.Fusion:Component {
+  // the search starts in the sidebar, so phones show it too
   renderer = afx`
-    <Neos.Workspace.Ui:Component.HTMXConfig/>
-    <Neos.Workspace.Ui:Component.Indicator/>
-    <section id="search-replace-module-content" hx-indicator="#indicator">
-      <main class="neos-content neos-container-fluid">
-        <div class="search-replace">
-          <aside class="search-replace-sidebar">
-            <Kiltau.SearchReplace:Component.SearchForm
-              query={query}
-              replacement={replacement}
-              replace={replace}
-              matchCase={matchCase}
-              wholeWords={wholeWords}
-              dimension={dimension}
-              site={site}
-              languages={languages}
-              sites={sites}
-            />
-          </aside>
-          <div class="search-replace-main">
-            <div id="search-replace-results" aria-live="polite">
-              <Kiltau.SearchReplace:Component.Results
-                @if={isSearched}
-                query={query}
-                replacement={replacement}
-                replace={replace}
-                matchCase={matchCase}
-                wholeWords={wholeWords}
-                pages={pages}
-                count={count}
-                isTruncated={isTruncated}
-                isOutdated={isOutdated}
-              />
-            </div>
-          </div>
-        </div>
-      </main>
-    </section>
+    <Kiltau.ModuleUi:Component.Module keepSidebar={true}>
+      <Kiltau.SearchReplace:Component.SearchForm
+        @path="sidebar"
+        query={query}
+        replacement={replacement}
+        replace={replace}
+        matchCase={matchCase}
+        wholeWords={wholeWords}
+        dimension={dimension}
+        site={site}
+        languages={languages}
+        sites={sites}
+      />
+      <div aria-live="polite">
+        <Kiltau.ModuleUi:Component.Results>
+          <Kiltau.SearchReplace:Component.Results
+            @if={isSearched}
+            query={query}
+            replacement={replacement}
+            replace={replace}
+            matchCase={matchCase}
+            wholeWords={wholeWords}
+            pages={pages}
+            count={count}
+            isTruncated={isTruncated}
+            isOutdated={isOutdated}
+          />
+        </Kiltau.ModuleUi:Component.Results>
+      </div>
+    </Kiltau.ModuleUi:Component.Module>
   `
 }

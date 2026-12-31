@@ -10,24 +10,11 @@ prototype(Kiltau.SearchReplace:Component.Options) < prototype(Neos.Fusion:Compon
   value = ''
 
   renderer = afx`
-    <fieldset class="search-replace-facet">
-      <legend>{props.legend}</legend>
-      <ul class="search-replace-facet__options">
-        <li>
-          <label>
-            <input type="radio" name={props.name} value="" checked={!props.value}/>
-            <span class="search-replace-choice">{props.emptyLabel}</span>
-          </label>
-        </li>
-        <Neos.Fusion:Loop items={props.options} itemKey="optionValue" itemName="optionLabel">
-          <li>
-            <label>
-              <input type="radio" name={props.name} value={optionValue} checked={optionValue == props.value}/>
-              <span class="search-replace-choice">{String.htmlSpecialChars(optionLabel)}</span>
-            </label>
-          </li>
-        </Neos.Fusion:Loop>
-      </ul>
-    </fieldset>
+    <Kiltau.ModuleUi:Component.Facet legend={props.legend}>
+      <Kiltau.ModuleUi:Component.Choice name={props.name} optionValue="" label={props.emptyLabel} isChecked={!props.value}/>
+      <Neos.Fusion:Loop items={props.options} itemKey="optionValue" itemName="optionLabel">
+        <Kiltau.ModuleUi:Component.Choice name={props.name} optionValue={optionValue} label={optionLabel} isChecked={optionValue == props.value}/>
+      </Neos.Fusion:Loop>
+    </Kiltau.ModuleUi:Component.Facet>
   `
 }

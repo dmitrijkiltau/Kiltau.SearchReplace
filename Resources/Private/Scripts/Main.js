@@ -1,11 +1,3 @@
-// The Neos backend sets no viewport, so phones would show the module as a shrunken desktop page.
-if (!document.querySelector('meta[name="viewport"]')) {
-	const viewport = document.createElement("meta");
-	viewport.name = "viewport";
-	viewport.content = "width=device-width, initial-scale=1";
-	document.head.append(viewport);
-}
-
 const searchForm = () => document.querySelector(".search-replace-form");
 const field = (form, name) => form.querySelector(`[name="moduleArguments[${name}]"]`);
 const matches = (within) => [...within.querySelectorAll('.search-replace-match input[type="checkbox"]:enabled')];
@@ -61,7 +53,7 @@ document.addEventListener("keydown", (event) => {
 let timer;
 const searchAgain = () => {
 	const form = searchForm();
-	if (form && field(form, "query").value && document.querySelector("#search-replace-results > *")) {
+	if (form && field(form, "query").value && document.querySelector("#ui-results > *")) {
 		form.requestSubmit();
 	}
 };
@@ -131,14 +123,7 @@ const searchOf = (preview) =>
 	JSON.stringify(["query", "matchCase", "wholeWords"].map((name) => field(preview, name).value));
 const replacingPreview = () => document.querySelector(".search-replace-preview[hx-post]");
 
-document.addEventListener("htmx:beforeSwap", (event) => {
-	// Once the session has expired, a background request is redirected to the login page, which htmx would paste into the
-	// module without its styles. Loading the whole page again shows the login page as it should look.
-	if (/\/neos\/login(\?|$)/.test(event.detail.xhr.responseURL)) {
-		event.detail.shouldSwap = false;
-		window.location.reload();
-		return;
-	}
+document.addEventListener("htmx:beforeSwap", () => {
 	const preview = replacingPreview();
 	if (preview) {
 		const ids = matches(preview).filter((box) => !box.checked).map((box) => box.value);
@@ -154,6 +139,7 @@ document.addEventListener("htmx:afterSettle", () => {
 		}
 	}
 	update();
+	fit();
 });
 
 // htmx enables the button again once a request is done

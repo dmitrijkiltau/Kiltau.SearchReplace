@@ -18,22 +18,18 @@ prototype(Kiltau.SearchReplace:Component.Results) < prototype(Neos.Fusion:Compon
       action = 'apply'
       format = 'htmx'
     }
-    csrfHeaders = ${Json.stringify({'X-Flow-Csrftoken': Security.csrfToken()})}
   }
 
   renderer = afx`
     <p @if={props.isOutdated} class="search-replace-warning" role="status">
       {private.i18n.id('results.outdated').translate()}
     </p>
-    <p @if={props.count == 0} class="search-replace-empty">
-      {private.i18n.id('results.empty').translate()}
-    </p>
+    <Kiltau.ModuleUi:Component.Empty @if={props.count == 0} text={private.i18n.id('results.empty').translate()}/>
     <form
       @if={props.count > 0}
       class="search-replace-preview"
       hx-post={props.replace ? private.applyUri : null}
-      hx-headers={props.replace ? private.csrfHeaders : null}
-      hx-target={props.replace ? '#search-replace-results' : null}
+      hx-target={props.replace ? '#ui-results' : null}
       hx-swap={props.replace ? 'innerHTML' : null}
       hx-disabled-elt={props.replace ? 'find button' : null}
     >
@@ -54,10 +50,12 @@ prototype(Kiltau.SearchReplace:Component.Results) < prototype(Neos.Fusion:Compon
           {private.i18n.id('results.count').arguments([props.count, Array.length(props.pages)]).translate()}
         </span>
         <div @if={props.replace} class="search-replace-actions">
-          <span class="search-replace-subtle">{private.i18n.id('results.workspace').translate()}</span>
-          <button type="submit" class={props.replacement == '' ? 'neos-button neos-button-danger' : 'neos-button neos-button-primary'}>
-            {private.i18n.id(props.replacement == '' ? 'results.delete' : 'results.apply').translate()}
-            {' ('}<span class="search-replace-selected"></span>{')'}
+          <span class="ui-subtle">{private.i18n.id('results.workspace').translate()}</span>
+          <button type="submit" class={'ui-button ' + (props.replacement == '' ? 'ui-button--danger' : 'ui-button--primary')}>
+            <span>
+              {private.i18n.id(props.replacement == '' ? 'results.delete' : 'results.apply').translate()}
+              {' ('}<span class="search-replace-selected"></span>{')'}
+            </span>
           </button>
         </div>
       </div>

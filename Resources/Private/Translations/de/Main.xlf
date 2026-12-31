@@ -56,7 +56,7 @@
         <target state="translated">Alle Websites</target>
       </trans-unit>
       <trans-unit id="filter.label" xml:space="preserve">
-        <source>Filters</source>
+        <source>Filter</source>
         <target state="translated">Filter</target>
       </trans-unit>
 
@@ -111,8 +111,8 @@
       </trans-unit>
 
       <trans-unit id="page.open" xml:space="preserve">
-        <source>Open page</source>
-        <target state="translated">Seite öffnen</target>
+        <source>Open in editor</source>
+        <target state="translated">Im Editor öffnen</target>
       </trans-unit>
 
       <trans-unit id="hidden" xml:space="preserve">

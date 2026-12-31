@@ -22,21 +22,36 @@ prototype(Kiltau.SearchReplace:Component.SearchForm) < prototype(Neos.Fusion:Com
       action = 'index'
       format = 'html'
     }
+    // the same search in all languages and sites
+    resetUri = Neos.Fusion:ActionUri {
+      action = 'index'
+      format = 'html'
+      arguments {
+        query = ${props.query}
+        replacement = ${props.replacement}
+        replace = ${props.replace ? '1' : null}
+        matchCase = ${props.matchCase ? '1' : null}
+        wholeWords = ${props.wholeWords ? '1' : null}
+      }
+    }
+    reset = ${I18n.translate('filter.reset', null, [], 'Main', 'Kiltau.ModuleUi')}
   }
 
   renderer = afx`
     <form
-      class="search-replace-form"
+      class="ui-filter search-replace-form"
       action={private.indexUri}
       method="get"
       role="search"
       hx-get={private.indexUri}
-      hx-target="#search-replace-results"
-      hx-select="#search-replace-results"
+      hx-target="#ui-results"
+      hx-select="#ui-results"
+      hx-select-oob="#ui-filter-reset"
       hx-swap="outerHTML"
       hx-replace-url="true"
       hx-sync="this:replace"
       hx-disabled-elt="find button[type='submit']"
+      hx-disinherit="*"
     >
       <textarea
         id="search-replace-query"
@@ -72,18 +87,21 @@ prototype(Kiltau.SearchReplace:Component.SearchForm) < prototype(Neos.Fusion:Com
         aria-label={private.i18n.id('form.replacement').translate()}
       >{String.htmlSpecialChars(props.replacement)}</textarea>
 
-      <button type="submit" class="neos-button neos-button-primary search-replace-form__submit">{private.i18n.id('form.search').translate()}</button>
+      <Kiltau.ModuleUi:Component.Button
+        type="submit"
+        isPrimary={true}
+        className="search-replace-form__submit"
+        label={private.i18n.id('form.search').translate()}
+      />
 
-      <button
+      <Kiltau.ModuleUi:Component.Button
         @if={Array.length(props.languages) > 1 || Array.length(props.sites) > 1}
-        type="button"
-        class="neos-button search-replace-facets-toggle"
-        aria-expanded="false"
-        aria-controls="search-replace-facets"
-      >
-        <Neos.Workspace.Ui:Component.Icon icon="filter"/>
-        {private.i18n.id('filter.label').translate()}
-      </button>
+        icon="filter"
+        className="search-replace-facets-toggle"
+        label={private.i18n.id('filter.label').translate()}
+        attributes.aria-expanded="false"
+        attributes.aria-controls="search-replace-facets"
+      />
       <div id="search-replace-facets" class="search-replace-facets">
         <Kiltau.SearchReplace:Component.Options
           @if={Array.length(props.languages) > 1}
@@ -101,6 +119,20 @@ prototype(Kiltau.SearchReplace:Component.SearchForm) < prototype(Neos.Fusion:Com
           options={props.sites}
           value={props.site}
         />
+        <div id="ui-filter-reset">
+          <a
+            @if={props.dimension || props.site}
+            class="ui-button"
+            href={private.resetUri}
+            hx-get={private.resetUri}
+            hx-target="#ui-module"
+            hx-select="#ui-module"
+            hx-swap="outerHTML"
+            hx-replace-url="true"
+          >
+            {private.reset}
+          </a>
+        </div>
       </div>
     </form>
   `

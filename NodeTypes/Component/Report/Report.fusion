@@ -28,10 +28,10 @@ prototype(Kiltau.SearchReplace:Component.Report) < prototype(Neos.Fusion:Compone
     <ul class="search-replace-report">
       <Neos.Fusion:Loop items={props.report.pages} itemName="page">
         <li>
-          <Neos.Workspace.Ui:Component.Icon icon={page.icon}/>
+          <Kiltau.ModuleUi:Component.Icon icon={page.icon}/>
           <span>{page.label == null ? private.i18n.id('report.unknownPage').translate() : String.htmlSpecialChars(page.label)}</span>
-          <span @if={page.language} class="neos-label">{String.htmlSpecialChars(page.language)}</span>
-          <span @if={page.replaced > 0} class="search-replace-subtle">{private.i18n.id('report.pageReplaced').arguments([page.replaced]).translate()}</span>
+          <Kiltau.ModuleUi:Component.Badge @if={page.language} label={page.language}/>
+          <span @if={page.replaced > 0} class="ui-subtle">{private.i18n.id('report.pageReplaced').arguments([page.replaced]).translate()}</span>
           <ul @if={Array.length(page.skipped) > 0}>
             <Neos.Fusion:Loop items={page.skipped} itemName="skipped">
               <li class="search-replace-warning">
@@ -43,7 +43,7 @@ prototype(Kiltau.SearchReplace:Component.Report) < prototype(Neos.Fusion:Compone
       </Neos.Fusion:Loop>
     </ul>
     <p @if={props.report.replaced > 0}>
-      <a class="neos-button neos-button-primary" href={private.reviewUri}>{private.i18n.id('report.review').translate()}</a>
+      <Kiltau.ModuleUi:Component.Button isPrimary={true} href={private.reviewUri} label={private.i18n.id('report.review').translate()}/>
     </p>
   `
 }

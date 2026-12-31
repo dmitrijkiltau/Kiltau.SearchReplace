@@ -16,10 +16,10 @@ prototype(Kiltau.SearchReplace:Component.Occurrence) < prototype(Neos.Fusion:Com
       <Neos.Fusion:Tag tagName={props.replace ? 'label' : 'div'} attributes.class="search-replace-match__row">
         <input @if={props.replace} type="checkbox" name="moduleArguments[matches][]" value={props.row.id} checked={props.row.problem == null} disabled={props.row.problem != null}/>
         <span class="search-replace-match__element">
-          <Neos.Workspace.Ui:Component.Icon icon={props.row.icon}/>
+          <Kiltau.ModuleUi:Component.Icon icon={props.row.icon}/>
           <span>{String.htmlSpecialChars(props.row.element)}</span>
-          <span @if={props.row.isHidden} class="neos-label">{private.i18n.id('hidden').translate()}</span>
-          <span @if={props.row.isShared} class="neos-label">{private.i18n.id('shared').translate()}</span>
+          <Kiltau.ModuleUi:Component.Badge @if={props.row.isHidden} label={private.i18n.id('hidden').translate()}/>
+          <Kiltau.ModuleUi:Component.Badge @if={props.row.isShared} label={private.i18n.id('shared').translate()}/>
         </span>
         <span class="search-replace-match__text">
           <span>{String.htmlSpecialChars(props.row.before)}</span><mark @if={!private.isChange}>{String.htmlSpecialChars(props.row.text)}</mark><del @if={private.isChange}>{String.htmlSpecialChars(props.row.text)}</del><ins @if={private.isChange && props.row.replacement != ''}>{String.htmlSpecialChars(props.row.replacement)}</ins><span>{String.htmlSpecialChars(props.row.after)}</span>

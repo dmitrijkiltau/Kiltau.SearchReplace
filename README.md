@@ -1,29 +1,18 @@
 # Kiltau.SearchReplace
 
-A backend module for Neos CMS that finds text across all pages and replaces it, with a preview.
-
-It adds *Management → Search and replace* to the backend. The module reads and writes only your personal workspace, never the live site: replacements are ordinary unpublished changes, which you check and publish as usual.
+A backend module for Neos CMS, *Management → Search and replace*, that finds text across all pages and replaces it, with a preview. It writes only to your personal workspace: check and publish the replacements as usual.
 
 ![The preview of a replacement with the search form on the left, matches grouped by page, each showing the old and the new text, and one that is partly formatted and cannot be selected](Documentation/search-replace.png)
 
 ## How it works
 
-1. Enter the text to search for in the sidebar. Every match is shown in its context, highlighted and grouped by page and language.
-2. To replace, tick *Replace* and enter the replacement. The list then shows the result of each replacement, and every match has a check box. An empty replacement deletes the text, and the button reads *Delete selected*.
-3. *Replace selected* writes the chosen matches into your workspace.
-4. The report lists what was replaced and what was skipped, and links to the changes in the workspace module.
+1. Search. Matches are grouped by page and language, and can be limited to a language or site, match the case or whole words only.
+2. Tick *Replace* and enter the replacement to preview each result. An empty replacement deletes the text.
+3. Deselect what should stay and click *Replace selected*. A report lists what was replaced and skipped.
 
-The search can be limited to a language or a site, match the case, or match whole words only. It lists at most 500 matches. Hidden content is included and marked, deleted content is left out, as is everything you may not read. An outdated workspace without changes is updated first. One with changes is searched as it is, with a warning.
+At most 500 matches are listed. Hidden content is included and marked; deleted content and whatever you may not read are left out. An outdated workspace without changes is updated first, one with changes is searched as it is, with a warning.
 
-## Formatted text
-
-Text written inline is HTML, text fields hold plain text.
-
-- Only the visible text is matched, never tags or attributes. Link targets stay as they are.
-- Character references count as the character they stand for, and a non-breaking space matches a space.
-- The replacement is escaped, so it cannot add markup.
-- Everything outside a replaced match keeps its exact bytes.
-- A match that crosses formatting, such as a partly bold phrase, is shown but cannot be selected. Change it by hand.
+Only visible text is matched, never tags, attributes or link targets, and a replacement cannot add markup.
 
 ## What cannot be replaced
 
@@ -34,7 +23,7 @@ Text written inline is HTML, text fields hold plain text.
 | May not edit | You have no permission to edit the element |
 | Already the same | The replacement would not change anything |
 
-A value that was changed after the search is skipped when replacing. Each element is saved on its own, so one that fails does not stop the others.
+A match that crosses formatting, such as a partly bold phrase, has to be changed by hand. A value changed after the search is skipped.
 
 ## Which properties are searched
 
@@ -76,18 +65,10 @@ All editors (`Neos.Neos:AbstractEditor`) can open the module. To limit it, chang
 - There is no undo. Discarding in the workspace module also discards your other changes to the same content.
 - No regular expressions.
 - Link targets, asset titles and references are not searched.
-- The module uses Fusion components that `neos/workspace-ui` marks as internal, so check it after Neos updates.
 
 ## Development
 
-Fusion is in `NodeTypes/`: one prototype per file in `Component/<Name>/`, controller views in `Actions/`.
-
-The sources of the styles and scripts are in `Resources/Private/`. The built files in `Resources/Public/` are committed, so that installations need no asset build. After changing a source, run in the package directory and commit the result:
-
-```bash
-npm install
-npm run build
-```
+The module is built on `kiltau/module-ui`. The built files in `Resources/Public/` are committed: after changing a source, run `npm install && npm run build` in the package directory.
 
 ## License
 
