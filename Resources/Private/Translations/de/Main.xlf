@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="" product-name="Kiltau.SearchReplace" source-language="en" target-language="de" datatype="plaintext">
+    <body>
+      <trans-unit id="module.label" xml:space="preserve">
+        <source>Search and replace</source>
+        <target state="translated">Suchen und Ersetzen</target>
+      </trans-unit>
+
+      <trans-unit id="module.description" xml:space="preserve">
+        <source>Finds text across all pages and replaces it in your workspace</source>
+        <target state="translated">Findet Text auf allen Seiten und ersetzt ihn in deinem Arbeitsbereich</target>
+      </trans-unit>
+
+      <trans-unit id="form.query" xml:space="preserve">
+        <source>Search for</source>
+        <target state="translated">Suchen nach</target>
+      </trans-unit>
+
+      <trans-unit id="form.replacement" xml:space="preserve">
+        <source>Replace with</source>
+        <target state="translated">Ersetzen durch</target>
+      </trans-unit>
+
+      <trans-unit id="form.replace" xml:space="preserve">
+        <source>Replace</source>
+        <target state="translated">Ersetzen</target>
+      </trans-unit>
+
+      <trans-unit id="form.matchCase" xml:space="preserve">
+        <source>Match case</source>
+        <target state="translated">Groß-/Kleinschreibung beachten</target>
+      </trans-unit>
+
+      <trans-unit id="form.wholeWords" xml:space="preserve">
+        <source>Whole words only</source>
+        <target state="translated">Nur ganze Wörter</target>
+      </trans-unit>
+
+      <trans-unit id="form.language" xml:space="preserve">
+        <source>Language</source>
+        <target state="translated">Sprache</target>
+      </trans-unit>
+
+      <trans-unit id="form.site" xml:space="preserve">
+        <source>Site</source>
+        <target state="translated">Website</target>
+      </trans-unit>
+
+      <trans-unit id="form.all" xml:space="preserve">
+        <source>All</source>
+        <target state="translated">Alle</target>
+      </trans-unit>
+
+      <trans-unit id="form.search" xml:space="preserve">
+        <source>Search</source>
+        <target state="translated">Suchen</target>
+      </trans-unit>
+
+      <trans-unit id="results.count" xml:space="preserve">
+        <source>Matches: {0}, pages: {1}</source>
+        <target state="translated">Treffer: {0}, Seiten: {1}</target>
+      </trans-unit>
+
+      <trans-unit id="results.empty" xml:space="preserve">
+        <source>Nothing found.</source>
+        <target state="translated">Nichts gefunden.</target>
+      </trans-unit>
+
+      <trans-unit id="results.truncated" xml:space="preserve">
+        <source>Only the first {0} matches are listed. Search again after replacing them, or narrow the search.</source>
+        <target state="translated">Nur die ersten {0} Treffer werden angezeigt. Suche nach dem Ersetzen erneut oder grenze die Suche ein.</target>
+      </trans-unit>
+
+      <trans-unit id="results.delete" xml:space="preserve">
+        <source>Delete selected</source>
+        <target state="translated">Ausgewählte löschen</target>
+      </trans-unit>
+
+      <trans-unit id="results.selectPage" xml:space="preserve">
+        <source>Select all matches on this page</source>
+        <target state="translated">Alle Treffer dieser Seite auswählen</target>
+      </trans-unit>
+
+      <trans-unit id="results.outdated" xml:space="preserve">
+        <source>Your workspace is outdated and has changes, so newer published content is not searched. Publish or discard your changes, or update the workspace.</source>
+        <target state="translated">Dein Arbeitsbereich ist veraltet und enthält Änderungen. Neuere veröffentlichte Inhalte werden daher nicht durchsucht. Veröffentliche oder verwirf deine Änderungen oder aktualisiere den Arbeitsbereich.</target>
+      </trans-unit>
+
+      <trans-unit id="results.selectAll" xml:space="preserve">
+        <source>Select all</source>
+        <target state="translated">Alle auswählen</target>
+      </trans-unit>
+
+      <trans-unit id="results.apply" xml:space="preserve">
+        <source>Replace selected</source>
+        <target state="translated">Ausgewählte ersetzen</target>
+      </trans-unit>
+
+      <trans-unit id="results.workspace" xml:space="preserve">
+        <source>Changes go to your workspace. Nothing is published.</source>
+        <target state="translated">Die Änderungen landen in deinem Arbeitsbereich. Es wird nichts veröffentlicht.</target>
+      </trans-unit>
+
+      <trans-unit id="page.open" xml:space="preserve">
+        <source>Open page</source>
+        <target state="translated">Seite öffnen</target>
+      </trans-unit>
+
+      <trans-unit id="hidden" xml:space="preserve">
+        <source>Hidden</source>
+        <target state="translated">Ausgeblendet</target>
+      </trans-unit>
+
+      <trans-unit id="shared" xml:space="preserve">
+        <source>All languages</source>
+        <target state="translated">Alle Sprachen</target>
+      </trans-unit>
+
+      <trans-unit id="note.denied" xml:space="preserve">
+        <source>You may not edit this element.</source>
+        <target state="translated">Du darfst dieses Element nicht bearbeiten.</target>
+      </trans-unit>
+
+      <trans-unit id="note.formatting" xml:space="preserve">
+        <source>The match is partly formatted differently. Change it by hand.</source>
+        <target state="translated">Der Treffer ist teilweise anders formatiert. Ändere ihn von Hand.</target>
+      </trans-unit>
+
+      <trans-unit id="note.unchanged" xml:space="preserve">
+        <source>Already the same as the replacement.</source>
+        <target state="translated">Entspricht bereits der Ersetzung.</target>
+      </trans-unit>
+
+      <trans-unit id="note.tooLong" xml:space="preserve">
+        <source>Too long: this field allows {0} characters.</source>
+        <target state="translated">Zu lang: Dieses Feld erlaubt {0} Zeichen.</target>
+      </trans-unit>
+
+      <trans-unit id="note.tooLongTogether" xml:space="preserve">
+        <source>Replacing all matches in this field would exceed its {0} characters.</source>
+        <target state="translated">Alle Treffer in diesem Feld zu ersetzen, würde die erlaubten {0} Zeichen überschreiten.</target>
+      </trans-unit>
+
+      <trans-unit id="report.replaced" xml:space="preserve">
+        <source>Replaced: {0}.</source>
+        <target state="translated">Ersetzt: {0}.</target>
+      </trans-unit>
+
+      <trans-unit id="report.skipped" xml:space="preserve">
+        <source>Skipped: {0}.</source>
+        <target state="translated">Übersprungen: {0}.</target>
+      </trans-unit>
+
+      <trans-unit id="report.pageReplaced" xml:space="preserve">
+        <source>Replaced: {0}</source>
+        <target state="translated">Ersetzt: {0}</target>
+      </trans-unit>
+
+      <trans-unit id="report.unknownPage" xml:space="preserve">
+        <source>Page no longer available</source>
+        <target state="translated">Seite nicht mehr verfügbar</target>
+      </trans-unit>
+
+      <trans-unit id="report.review" xml:space="preserve">
+        <source>Review changes in the workspace</source>
+        <target state="translated">Änderungen im Arbeitsbereich prüfen</target>
+      </trans-unit>
+
+      <trans-unit id="skipped.missing" xml:space="preserve">
+        <source>No longer available</source>
+        <target state="translated">Nicht mehr verfügbar</target>
+      </trans-unit>
+
+      <trans-unit id="skipped.changed" xml:space="preserve">
+        <source>Changed since the search</source>
+        <target state="translated">Seit der Suche geändert</target>
+      </trans-unit>
+
+      <trans-unit id="skipped.tooLong" xml:space="preserve">
+        <source>Too long for this field</source>
+        <target state="translated">Zu lang für dieses Feld</target>
+      </trans-unit>
+
+      <trans-unit id="skipped.denied" xml:space="preserve">
+        <source>No permission to edit</source>
+        <target state="translated">Keine Berechtigung zum Bearbeiten</target>
+      </trans-unit>
+
+      <trans-unit id="skipped.failed" xml:space="preserve">
+        <source>Could not be saved, see the log</source>
+        <target state="translated">Konnte nicht gespeichert werden, siehe Log</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

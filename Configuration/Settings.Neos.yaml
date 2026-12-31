@@ -1,0 +1,27 @@
+Neos:
+  Neos:
+    modules:
+      management:
+        submodules:
+          searchReplace:
+            label: 'Kiltau.SearchReplace:Main:module.label'
+            description: 'Kiltau.SearchReplace:Main:module.description'
+            controller: 'Kiltau\SearchReplace\Controller\SearchReplaceController'
+            icon: 'fas fa-search'
+            mainStylesheet: 'Lite'
+            additionalResources:
+              # htmx, its error messages and the shared module styles come with the workspace module
+              javaScripts:
+                HtmxLibrary: 'resource://Neos.Workspace.Ui/Public/Scripts/htmx.min.js'
+                Module: 'resource://Neos.Workspace.Ui/Public/Scripts/Module.js'
+                SearchReplace: 'resource://Kiltau.SearchReplace/Public/Scripts/Main.js'
+              styleSheets:
+                Module: 'resource://Neos.Workspace.Ui/Public/Styles/Module.css'
+                SearchReplace: 'resource://Kiltau.SearchReplace/Public/Styles/Main.css'
+
+    # the menu of the user interface translates the module label itself
+    userInterface:
+      translation:
+        autoInclude:
+          Kiltau.SearchReplace:
+            - Main

@@ -1,0 +1,37 @@
+Kiltau.SearchReplace.SearchReplaceController.index = Neos.Fusion:Component {
+  renderer = afx`
+    <Neos.Workspace.Ui:Component.HTMXConfig/>
+    <Neos.Workspace.Ui:Component.Indicator/>
+    <section id="search-replace-module-content" hx-indicator="#indicator">
+      <main class="neos-content neos-container-fluid">
+        <div class="search-replace">
+          <Kiltau.SearchReplace:Component.SearchForm
+            query={query}
+            replacement={replacement}
+            replace={replace}
+            matchCase={matchCase}
+            wholeWords={wholeWords}
+            dimension={dimension}
+            site={site}
+            languages={languages}
+            sites={sites}
+          />
+          <div id="search-replace-results" aria-live="polite">
+            <Kiltau.SearchReplace:Component.Results
+              @if={isSearched}
+              query={query}
+              replacement={replacement}
+              replace={replace}
+              matchCase={matchCase}
+              wholeWords={wholeWords}
+              pages={pages}
+              count={count}
+              isTruncated={isTruncated}
+              isOutdated={isOutdated}
+            />
+          </div>
+        </div>
+      </main>
+    </section>
+  `
+}

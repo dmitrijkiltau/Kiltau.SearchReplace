@@ -1,0 +1,82 @@
+##
+# What to search for, and where
+#
+prototype(Kiltau.SearchReplace:Component.SearchForm) < prototype(Neos.Fusion:Component) {
+  query = ''
+  replacement = ''
+  replace = false
+  matchCase = false
+  wholeWords = false
+  /// the chosen dimension space point hash, empty for all
+  dimension = ''
+  /// the chosen site node name, empty for all
+  site = ''
+  /// array<string,string> labels by dimension space point hash
+  languages = ${{}}
+  /// array<string,string> names by site node name
+  sites = ${{}}
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.SearchReplace')}
+    indexUri = Neos.Fusion:ActionUri {
+      action = 'index'
+      format = 'html'
+    }
+  }
+
+  renderer = afx`
+    <form
+      class="search-replace-form"
+      action={private.indexUri}
+      method="get"
+      role="search"
+      hx-get={private.indexUri}
+      hx-target="#search-replace-results"
+      hx-select="#search-replace-results"
+      hx-swap="outerHTML"
+      hx-replace-url="true"
+      hx-sync="this:replace"
+      hx-disabled-elt="find button"
+    >
+      <label for="search-replace-query">{private.i18n.id('form.query').translate()}</label>
+      <input id="search-replace-query" type="text" name="moduleArguments[query]" value={props.query} required={true} autofocus={true} autocomplete="off"/>
+      <button type="submit" class="neos-button neos-button-primary">{private.i18n.id('form.search').translate()}</button>
+
+      <label for="search-replace-replacement" class="search-replace-form__replacement">{private.i18n.id('form.replacement').translate()}</label>
+      <input id="search-replace-replacement" class="search-replace-form__replacement" type="text" name="moduleArguments[replacement]" value={props.replacement} autocomplete="off"/>
+
+      <div class="search-replace-form__options">
+        <label class="search-replace-check search-replace-switch">
+          <input type="checkbox" role="switch" class="search-replace-mode" name="moduleArguments[replace]" value="1" checked={props.replace}/>
+          <span>{private.i18n.id('form.replace').translate()}</span>
+        </label>
+        <label class="search-replace-check">
+          <input type="checkbox" name="moduleArguments[matchCase]" value="1" checked={props.matchCase}/>
+          <span>{private.i18n.id('form.matchCase').translate()}</span>
+        </label>
+        <label class="search-replace-check">
+          <input type="checkbox" name="moduleArguments[wholeWords]" value="1" checked={props.wholeWords}/>
+          <span>{private.i18n.id('form.wholeWords').translate()}</span>
+        </label>
+        <label @if={Array.length(props.languages) > 1} class="search-replace-select">
+          <span>{private.i18n.id('form.language').translate()}</span>
+          <select name="moduleArguments[dimension]">
+            <option value="">{private.i18n.id('form.all').translate()}</option>
+            <Neos.Fusion:Loop items={props.languages} itemKey="hash" itemName="language">
+              <option value={hash} selected={hash == props.dimension}>{String.htmlSpecialChars(language)}</option>
+            </Neos.Fusion:Loop>
+          </select>
+        </label>
+        <label @if={Array.length(props.sites) > 1} class="search-replace-select">
+          <span>{private.i18n.id('form.site').translate()}</span>
+          <select name="moduleArguments[site]">
+            <option value="">{private.i18n.id('form.all').translate()}</option>
+            <Neos.Fusion:Loop items={props.sites} itemKey="nodeName" itemName="name">
+              <option value={nodeName} selected={nodeName == props.site}>{String.htmlSpecialChars(name)}</option>
+            </Neos.Fusion:Loop>
+          </select>
+        </label>
+      </div>
+    </form>
+  `
+}

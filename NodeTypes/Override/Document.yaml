@@ -1,0 +1,7 @@
+# Changing it changes the address of the page
+'Neos.Neos:Document':
+  properties:
+    uriPathSegment:
+      options:
+        searchReplace:
+          enabled: false

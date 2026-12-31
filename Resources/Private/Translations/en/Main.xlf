@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="" product-name="Kiltau.SearchReplace" source-language="en" datatype="plaintext">
+    <body>
+      <trans-unit id="module.label" xml:space="preserve">
+        <source>Search and replace</source>
+      </trans-unit>
+
+      <trans-unit id="module.description" xml:space="preserve">
+        <source>Finds text across all pages and replaces it in your workspace</source>
+      </trans-unit>
+
+      <trans-unit id="form.query" xml:space="preserve">
+        <source>Search for</source>
+      </trans-unit>
+
+      <trans-unit id="form.replacement" xml:space="preserve">
+        <source>Replace with</source>
+      </trans-unit>
+
+      <trans-unit id="form.replace" xml:space="preserve">
+        <source>Replace</source>
+      </trans-unit>
+
+      <trans-unit id="form.matchCase" xml:space="preserve">
+        <source>Match case</source>
+      </trans-unit>
+
+      <trans-unit id="form.wholeWords" xml:space="preserve">
+        <source>Whole words only</source>
+      </trans-unit>
+
+      <trans-unit id="form.language" xml:space="preserve">
+        <source>Language</source>
+      </trans-unit>
+
+      <trans-unit id="form.site" xml:space="preserve">
+        <source>Site</source>
+      </trans-unit>
+
+      <trans-unit id="form.all" xml:space="preserve">
+        <source>All</source>
+      </trans-unit>
+
+      <trans-unit id="form.search" xml:space="preserve">
+        <source>Search</source>
+      </trans-unit>
+
+      <trans-unit id="results.count" xml:space="preserve">
+        <source>Matches: {0}, pages: {1}</source>
+      </trans-unit>
+
+      <trans-unit id="results.empty" xml:space="preserve">
+        <source>Nothing found.</source>
+      </trans-unit>
+
+      <trans-unit id="results.truncated" xml:space="preserve">
+        <source>Only the first {0} matches are listed. Search again after replacing them, or narrow the search.</source>
+      </trans-unit>
+
+      <trans-unit id="results.delete" xml:space="preserve">
+        <source>Delete selected</source>
+      </trans-unit>
+
+      <trans-unit id="results.selectPage" xml:space="preserve">
+        <source>Select all matches on this page</source>
+      </trans-unit>
+
+      <trans-unit id="results.outdated" xml:space="preserve">
+        <source>Your workspace is outdated and has changes, so newer published content is not searched. Publish or discard your changes, or update the workspace.</source>
+      </trans-unit>
+
+      <trans-unit id="results.selectAll" xml:space="preserve">
+        <source>Select all</source>
+      </trans-unit>
+
+      <trans-unit id="results.apply" xml:space="preserve">
+        <source>Replace selected</source>
+      </trans-unit>
+
+      <trans-unit id="results.workspace" xml:space="preserve">
+        <source>Changes go to your workspace. Nothing is published.</source>
+      </trans-unit>
+
+      <trans-unit id="page.open" xml:space="preserve">
+        <source>Open page</source>
+      </trans-unit>
+
+      <trans-unit id="hidden" xml:space="preserve">
+        <source>Hidden</source>
+      </trans-unit>
+
+      <trans-unit id="shared" xml:space="preserve">
+        <source>All languages</source>
+      </trans-unit>
+
+      <trans-unit id="note.denied" xml:space="preserve">
+        <source>You may not edit this element.</source>
+      </trans-unit>
+
+      <trans-unit id="note.formatting" xml:space="preserve">
+        <source>The match is partly formatted differently. Change it by hand.</source>
+      </trans-unit>
+
+      <trans-unit id="note.unchanged" xml:space="preserve">
+        <source>Already the same as the replacement.</source>
+      </trans-unit>
+
+      <trans-unit id="note.tooLong" xml:space="preserve">
+        <source>Too long: this field allows {0} characters.</source>
+      </trans-unit>
+
+      <trans-unit id="note.tooLongTogether" xml:space="preserve">
+        <source>Replacing all matches in this field would exceed its {0} characters.</source>
+      </trans-unit>
+
+      <trans-unit id="report.replaced" xml:space="preserve">
+        <source>Replaced: {0}.</source>
+      </trans-unit>
+
+      <trans-unit id="report.skipped" xml:space="preserve">
+        <source>Skipped: {0}.</source>
+      </trans-unit>
+
+      <trans-unit id="report.pageReplaced" xml:space="preserve">
+        <source>Replaced: {0}</source>
+      </trans-unit>
+
+      <trans-unit id="report.unknownPage" xml:space="preserve">
+        <source>Page no longer available</source>
+      </trans-unit>
+
+      <trans-unit id="report.review" xml:space="preserve">
+        <source>Review changes in the workspace</source>
+      </trans-unit>
+
+      <trans-unit id="skipped.missing" xml:space="preserve">
+        <source>No longer available</source>
+      </trans-unit>
+
+      <trans-unit id="skipped.changed" xml:space="preserve">
+        <source>Changed since the search</source>
+      </trans-unit>
+
+      <trans-unit id="skipped.tooLong" xml:space="preserve">
+        <source>Too long for this field</source>
+      </trans-unit>
+
+      <trans-unit id="skipped.denied" xml:space="preserve">
+        <source>No permission to edit</source>
+      </trans-unit>
+
+      <trans-unit id="skipped.failed" xml:space="preserve">
+        <source>Could not be saved, see the log</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

@@ -1,0 +1,42 @@
+##
+# The matches on one page
+#
+prototype(Kiltau.SearchReplace:Component.Page) < prototype(Neos.Fusion:Component) {
+  page = null
+  replace = false
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.SearchReplace')}
+    backendUri = Neos.Fusion:ActionUri {
+      request = ${request.mainRequest}
+      package = 'Neos.Neos.Ui'
+      controller = 'Backend'
+      action = 'index'
+      arguments.node = ${props.page.nodeAddress}
+    }
+    openLabel = ${I18n.translate('page.open', null, [], 'Main', 'Kiltau.SearchReplace')}
+    selectLabel = ${I18n.translate('results.selectPage', null, [], 'Main', 'Kiltau.SearchReplace')}
+  }
+
+  renderer = afx`
+    <li class="search-replace-page">
+      <div class="search-replace-page__head">
+        <input @if={props.replace} type="checkbox" class="search-replace-page-all" checked={true} title={private.selectLabel} aria-label={private.selectLabel}/>
+        <h2>
+          <Neos.Workspace.Ui:Component.Icon icon={props.page.icon}/>
+          <span>{String.htmlSpecialChars(props.page.label)}</span>
+          <span @if={props.page.language} class="neos-label">{String.htmlSpecialChars(props.page.language)}</span>
+          <span @if={props.page.isHidden} class="neos-label">{private.i18n.id('hidden').translate()}</span>
+        </h2>
+        <a class="neos-button" href={private.backendUri} target="_blank" title={private.openLabel} aria-label={private.openLabel}>
+          <Neos.Workspace.Ui:Component.Icon icon="external-link-alt"/>
+        </a>
+      </div>
+      <ul>
+        <Neos.Fusion:Loop items={props.page.rows} itemName="row">
+          <Kiltau.SearchReplace:Component.Occurrence row={row} replace={props.replace}/>
+        </Neos.Fusion:Loop>
+      </ul>
+    </li>
+  `
+}

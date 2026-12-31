@@ -1,0 +1,72 @@
+##
+# The matches of a search. With replace, they can be chosen and replaced.
+#
+prototype(Kiltau.SearchReplace:Component.Results) < prototype(Neos.Fusion:Component) {
+  query = ''
+  replacement = ''
+  replace = false
+  matchCase = false
+  wholeWords = false
+  pages = ${[]}
+  count = 0
+  isTruncated = false
+  isOutdated = false
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.SearchReplace')}
+    applyUri = Neos.Fusion:ActionUri {
+      action = 'apply'
+      format = 'htmx'
+    }
+    csrfHeaders = ${Json.stringify({'X-Flow-Csrftoken': Security.csrfToken()})}
+  }
+
+  renderer = afx`
+    <p @if={props.isOutdated} class="search-replace-warning" role="status">
+      {private.i18n.id('results.outdated').translate()}
+    </p>
+    <p @if={props.count == 0} class="search-replace-empty">
+      {private.i18n.id('results.empty').translate()}
+    </p>
+    <form
+      @if={props.count > 0}
+      class="search-replace-preview"
+      hx-post={props.replace ? private.applyUri : null}
+      hx-headers={props.replace ? private.csrfHeaders : null}
+      hx-target={props.replace ? '#search-replace-results' : null}
+      hx-swap={props.replace ? 'innerHTML' : null}
+      hx-disabled-elt={props.replace ? 'find button' : null}
+    >
+      <input @if={props.replace} type="hidden" name="moduleArguments[query]" value={props.query}/>
+      <input @if={props.replace} type="hidden" name="moduleArguments[replacement]" value={props.replacement}/>
+      <input @if={props.replace} type="hidden" name="moduleArguments[matchCase]" value={props.matchCase ? '1' : '0'}/>
+      <input @if={props.replace} type="hidden" name="moduleArguments[wholeWords]" value={props.wholeWords ? '1' : '0'}/>
+
+      <p @if={props.isTruncated} class="search-replace-warning">
+        {private.i18n.id('results.truncated').arguments([props.count]).translate()}
+      </p>
+      <div class="search-replace-toolbar">
+        <label @if={props.replace} class="search-replace-check">
+          <input type="checkbox" class="search-replace-all" checked={true}/>
+          <span>{private.i18n.id('results.selectAll').translate()}</span>
+        </label>
+        <span class="search-replace-summary" role="status">
+          {private.i18n.id('results.count').arguments([props.count, Array.length(props.pages)]).translate()}
+        </span>
+        <div @if={props.replace} class="search-replace-actions">
+          <span class="search-replace-subtle">{private.i18n.id('results.workspace').translate()}</span>
+          <button type="submit" class={props.replacement == '' ? 'neos-button neos-button-danger' : 'neos-button neos-button-primary'}>
+            {private.i18n.id(props.replacement == '' ? 'results.delete' : 'results.apply').translate()}
+            {' ('}<span class="search-replace-selected"></span>{')'}
+          </button>
+        </div>
+      </div>
+
+      <ul class="search-replace-pages">
+        <Neos.Fusion:Loop items={props.pages} itemName="page">
+          <Kiltau.SearchReplace:Component.Page page={page} replace={props.replace}/>
+        </Neos.Fusion:Loop>
+      </ul>
+    </form>
+  `
+}

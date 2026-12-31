@@ -1,0 +1,31 @@
+{
+  "name": "kiltau/search-replace",
+  "type": "neos-package",
+  "description": "Backend module that finds text across all pages and replaces it in the personal workspace",
+  "authors": [
+    {
+      "name": "Dmitrij Kiltau",
+      "email": "dmitrij@kiltau.com"
+    }
+  ],
+  "license": "MIT",
+  "require": {
+    "neos/neos": "^9.2",
+    "neos/workspace-ui": "^9.2"
+  },
+  "autoload": {
+    "psr-4": {
+      "Kiltau\\SearchReplace\\": "Classes/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Kiltau\\SearchReplace\\Tests\\": "Tests/"
+    }
+  },
+  "extra": {
+    "neos": {
+      "package-key": "Kiltau.SearchReplace"
+    }
+  }
+}

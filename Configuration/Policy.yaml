@@ -1,0 +1,11 @@
+privilegeTargets:
+  'Neos\Neos\Security\Authorization\Privilege\ModulePrivilege':
+    'Kiltau.SearchReplace:Backend.Module.Management.SearchReplace':
+      label: General access to the search and replace module
+      matcher: 'management/searchReplace'
+
+roles:
+  'Neos.Neos:AbstractEditor':
+    privileges:
+      - privilegeTarget: 'Kiltau.SearchReplace:Backend.Module.Management.SearchReplace'
+        permission: GRANT
