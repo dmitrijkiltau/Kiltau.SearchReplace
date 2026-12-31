@@ -38,8 +38,14 @@
         <source>Site</source>
       </trans-unit>
 
-      <trans-unit id="form.all" xml:space="preserve">
-        <source>All</source>
+      <trans-unit id="form.language.all" xml:space="preserve">
+        <source>All languages</source>
+      </trans-unit>
+      <trans-unit id="form.site.all" xml:space="preserve">
+        <source>All sites</source>
+      </trans-unit>
+      <trans-unit id="filter.label" xml:space="preserve">
+        <source>Filters</source>
       </trans-unit>
 
       <trans-unit id="form.search" xml:space="preserve">

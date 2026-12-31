@@ -1,0 +1,33 @@
+##
+# One value to choose from a list, the first entry stands for all of them
+#
+prototype(Kiltau.SearchReplace:Component.Options) < prototype(Neos.Fusion:Component) {
+  legend = ''
+  name = ''
+  emptyLabel = ''
+  /// array<string,string> labels by value
+  options = ${{}}
+  value = ''
+
+  renderer = afx`
+    <fieldset class="search-replace-facet">
+      <legend>{props.legend}</legend>
+      <ul class="search-replace-facet__options">
+        <li>
+          <label>
+            <input type="radio" name={props.name} value="" checked={!props.value}/>
+            <span class="search-replace-choice">{props.emptyLabel}</span>
+          </label>
+        </li>
+        <Neos.Fusion:Loop items={props.options} itemKey="optionValue" itemName="optionLabel">
+          <li>
+            <label>
+              <input type="radio" name={props.name} value={optionValue} checked={optionValue == props.value}/>
+              <span class="search-replace-choice">{String.htmlSpecialChars(optionLabel)}</span>
+            </label>
+          </li>
+        </Neos.Fusion:Loop>
+      </ul>
+    </fieldset>
+  `
+}

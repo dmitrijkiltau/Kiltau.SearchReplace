@@ -4,10 +4,12 @@ A backend module for Neos CMS that finds text across all pages and replaces it, 
 
 It adds *Management → Search and replace* to the backend. The module reads and writes only your personal workspace, never the live site: replacements are ordinary unpublished changes, which you check and publish as usual.
 
+![The preview of a replacement with the search form on the left, matches grouped by page, each showing the old and the new text, and one that is partly formatted and cannot be selected](Documentation/search-replace.png)
+
 ## How it works
 
-1. Enter the text to search for. Every match is shown in its context, highlighted and grouped by page and language.
-2. To replace, switch on *Replace* and enter the replacement. The list then shows the result of each replacement, and every match has a check box. An empty replacement deletes the text, and the button reads *Delete selected*.
+1. Enter the text to search for in the sidebar. Every match is shown in its context, highlighted and grouped by page and language.
+2. To replace, tick *Replace* and enter the replacement. The list then shows the result of each replacement, and every match has a check box. An empty replacement deletes the text, and the button reads *Delete selected*.
 3. *Replace selected* writes the chosen matches into your workspace.
 4. The report lists what was replaced and what was skipped, and links to the changes in the workspace module.
 

@@ -10,12 +10,12 @@ const searchForm = () => document.querySelector(".search-replace-form");
 const field = (form, name) => form.querySelector(`[name="moduleArguments[${name}]"]`);
 const matches = (within) => [...within.querySelectorAll('.search-replace-match input[type="checkbox"]:enabled')];
 
-// A box that selects several matches shows how many of them are selected
+// A box that selects several matches shows how many of them are selected. With a single match there is nothing it adds.
 const reflect = (box, boxes) => {
+	(box.closest("label") ?? box).classList.toggle("search-replace-redundant", boxes.length < 2);
 	const count = boxes.filter((match) => match.checked).length;
 	box.checked = count > 0 && count === boxes.length;
 	box.indeterminate = count > 0 && count < boxes.length;
-	box.disabled = boxes.length === 0;
 };
 
 // The number on the button, and the boxes that select all
@@ -38,6 +38,25 @@ const update = () => {
 	}
 };
 
+// The text fields are as high as their text, the styles limit that to three lines
+const fit = () => {
+	for (const area of document.querySelectorAll("textarea.search-replace-field")) {
+		area.style.height = "auto";
+		// a hidden field has no height yet
+		if (area.scrollHeight) {
+			area.style.height = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`;
+		}
+	}
+};
+
+// Enter searches, as in a one line field
+document.addEventListener("keydown", (event) => {
+	if (event.key === "Enter" && !event.isComposing && event.target.matches("textarea.search-replace-field")) {
+		event.preventDefault();
+		event.target.form.requestSubmit();
+	}
+});
+
 // Searches again with what the form holds now, once there is something to replace the results of
 let timer;
 const searchAgain = () => {
@@ -54,6 +73,13 @@ document.addEventListener("submit", ({ target }) => {
 });
 
 document.addEventListener("input", ({ target }) => {
+	if (target.matches("textarea.search-replace-field")) {
+		// pasted line breaks would be searched for, and there is nothing to type them with
+		if (/[\r\n]/.test(target.value)) {
+			target.value = target.value.replace(/[\r\n]+/g, " ");
+		}
+		fit();
+	}
 	if (target.id !== "search-replace-replacement") {
 		return;
 	}
@@ -66,8 +92,9 @@ document.addEventListener("input", ({ target }) => {
 
 document.addEventListener("change", ({ target }) => {
 	// the options apply at once
-	if (target.closest(".search-replace-form") && target.matches('select, input[type="checkbox"]')) {
+	if (target.closest(".search-replace-form") && target.matches('input[type="checkbox"], input[type="radio"]')) {
 		if (target.classList.contains("search-replace-mode") && target.checked) {
+			fit();
 			document.getElementById("search-replace-replacement").focus();
 		}
 		searchAgain();
@@ -86,6 +113,16 @@ document.addEventListener("change", ({ target }) => {
 		}
 	}
 	update();
+});
+
+// on narrow screens language and site are only shown on request
+document.addEventListener("click", ({ target }) => {
+	const toggle = target.closest(".search-replace-facets-toggle");
+	const facets = toggle && document.getElementById(toggle.getAttribute("aria-controls"));
+	if (!facets) {
+		return;
+	}
+	toggle.setAttribute("aria-expanded", String(facets.classList.toggle("search-replace-facets--open")));
 });
 
 // A new preview of the same search, such as for another replacement, keeps what was deselected
@@ -121,5 +158,10 @@ document.addEventListener("htmx:afterSettle", () => {
 
 // htmx enables the button again once a request is done
 document.addEventListener("htmx:afterRequest", update);
-document.addEventListener("DOMContentLoaded", update);
+document.addEventListener("DOMContentLoaded", () => {
+	update();
+	fit();
+});
+window.addEventListener("resize", fit);
 update();
+fit();

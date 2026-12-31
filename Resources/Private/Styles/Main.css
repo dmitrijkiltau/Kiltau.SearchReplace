@@ -1,62 +1,180 @@
 /* Extends the styles of the workspace module, using the custom properties of the Neos backend */
 
 .search-replace {
-  max-width: 1100px;
+  display: grid;
+  /* the sidebar is as wide as the one of the media module */
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: calc(2 * var(--spacing-Full));
+  max-width: 1400px;
+}
+
+.search-replace-sidebar {
+  /* where the text of a choice starts, behind its marker */
+  --text-inset: calc(3px + var(--spacing-Half));
+
+  position: sticky;
+  /* below the top bar of the backend */
+  top: calc(var(--unit) + var(--spacing-Full));
+  align-self: start;
+  max-height: calc(100vh - 2 * var(--unit) - 2 * var(--spacing-Full));
+  overflow-y: auto;
+}
+
+/* the one of the backend has a light track, which looks like the thumb in here */
+.search-replace-sidebar,
+.search-replace-facet__options {
+  scrollbar-width: thin;
+  scrollbar-color: #5b5b5b transparent;
+}
+
+.neos.neos-module .search-replace-facet {
+  /* fieldsets don't shrink below their content, so long names would not be cut off */
+  min-width: 0;
+  margin: 0 0 calc(var(--spacing-Full) + var(--spacing-Half));
+  padding: 0;
+  border: 0;
+
+  legend {
+    width: auto;
+    margin: 0 0 var(--spacing-Half);
+    padding: 0 0 0 var(--text-inset);
+    border: 0;
+    color: var(--textSubtleLight);
+    font-size: 12px;
+    line-height: 20px;
+    text-transform: uppercase;
+  }
+
+  ul {
+    margin: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+  }
+
+  label {
+    position: relative;
+    margin: 0;
+  }
+
+  input[type="radio"] {
+    position: absolute;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .search-replace-choice {
+    display: block;
+    overflow: hidden;
+    padding: var(--spacing-Quarter) var(--spacing-Half);
+    border-left: 3px solid transparent;
+    color: white;
+    line-height: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--grayMedium);
+    }
+  }
+
+  input:checked + .search-replace-choice {
+    border-left-color: var(--blue);
+    background-color: var(--grayLight);
+  }
+
+  input:focus-visible + .search-replace-choice {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+  }
+}
+
+.neos.neos-module .search-replace-facet__options {
+  max-height: 240px;
+  overflow-y: auto;
 }
 
 .search-replace-subtle {
   color: var(--textSubtleLight);
 }
 
-.neos.neos-module .search-replace-report + p,
-.neos.neos-module .search-replace-summary[role="status"] {
-  margin-bottom: 0;
+/* what stands above or instead of the matches, its first line level with the search field */
+.neos.neos-module p.search-replace-summary,
+.neos.neos-module p.search-replace-warning,
+.neos.neos-module p.search-replace-empty {
+  margin: 0;
+  padding: 10px var(--spacing-Full);
+  line-height: 20px;
 }
 
+/* ends where the toolbar of the matches does */
 .neos.neos-module p.search-replace-summary {
   margin-bottom: var(--spacing-Half);
+  padding-bottom: calc(10px + var(--spacing-Half));
+  border-bottom: 1px solid var(--grayLight);
+}
+
+.neos.neos-module .search-replace-report + p {
+  margin-bottom: 0;
 }
 
 .search-replace-warning {
   color: var(--orange);
 }
 
-.search-replace-empty {
-  padding: var(--spacing-Full) 0;
-}
-
 .neos.neos-module .search-replace-form {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--spacing-Half) var(--spacing-Full);
-  margin: 0 0 var(--spacing-Full);
+  margin: 0;
 
-  > label,
-  .search-replace-form__options label {
-    margin: 0;
-  }
-
-  input[type="text"] {
+  /* one line, growing up to three with its text */
+  textarea.search-replace-field {
+    display: block;
+    box-sizing: border-box;
     width: 100%;
-    margin: 0;
+    min-height: 40px;
+    max-height: 80px;
+    margin: 0 0 var(--spacing-Full);
+    padding: 10px var(--text-inset);
+    line-height: 20px;
+    overflow-y: auto;
+    resize: none;
+    /* the backend marks an empty required text area as invalid before anything was typed */
+    border: 0;
+    box-shadow: none;
   }
 
-  select {
-    width: auto;
-    margin: 0;
+  .neos-checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-Half);
+    margin: 0 0 var(--spacing-Half);
+
+    input:focus-visible + span {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
   }
 
-  > label[for] {
-    grid-column: 1;
+  textarea#search-replace-replacement {
+    margin: 0 0 var(--spacing-Half);
   }
 
-  &:not(:has(.search-replace-mode:checked)) .search-replace-form__replacement {
+  &:not(:has(.search-replace-mode:checked)) #search-replace-replacement {
+    display: none;
+  }
+
+  .search-replace-form__submit {
+    width: 100%;
+    margin: var(--spacing-Half) 0 calc(var(--spacing-Full) + var(--spacing-Half));
+  }
+
+  .search-replace-facets-toggle {
     display: none;
   }
 }
 
-.search-replace-form__options,
 .search-replace-toolbar,
 .search-replace-actions {
   display: flex;
@@ -65,61 +183,24 @@
   gap: var(--spacing-Half) var(--spacing-Full);
 }
 
-/* in line with the inputs */
-.search-replace-form__options {
-  grid-column: 2 / -1;
-}
-
-.neos.neos-module .search-replace-check,
-.neos.neos-module .search-replace-select {
+.neos.neos-module .search-replace-check {
   display: flex;
   align-items: center;
   gap: var(--spacing-Half);
+  margin: 0;
 
   input {
     margin: 0;
   }
 }
 
-.neos.neos-module .search-replace-switch {
-  padding-right: var(--spacing-Full);
-  border-right: 1px solid var(--grayLight);
+/* would only repeat the box of the single match it selects, the one of a page keeps its column */
+.neos.neos-module label.search-replace-redundant {
+  display: none;
+}
 
-  input {
-    position: relative;
-    width: 32px;
-    height: 18px;
-    border: 0;
-    border-radius: 9px;
-    background-color: var(--grayLight);
-    appearance: none;
-    cursor: pointer;
-
-    &::before {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background-color: white;
-      transition: translate var(--transition-Fast);
-    }
-
-    &:checked {
-      background-color: var(--blue);
-
-      &::before {
-        translate: 14px 0;
-      }
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--blue);
-      outline-offset: 2px;
-    }
-  }
+.neos.neos-module input.search-replace-redundant {
+  visibility: hidden;
 }
 
 /* stays in reach below the top bar of the backend */
@@ -128,14 +209,10 @@
   top: var(--unit);
   z-index: 10;
   min-height: var(--unit);
-  padding: var(--spacing-Half) 0;
-  border-top: 1px solid var(--grayLight);
-  background-color: var(--grayDark);
-
   /* in line with the check boxes of the matches */
-  > :first-child {
-    margin-left: var(--spacing-Full);
-  }
+  padding: 0 0 var(--spacing-Half) var(--spacing-Full);
+  border-bottom: 1px solid var(--grayLight);
+  background-color: var(--grayDark);
 }
 
 .search-replace-actions {
@@ -181,6 +258,20 @@
     font-size: 14px;
     line-height: 20px;
     overflow-wrap: anywhere;
+
+    /* a long title wraps beside its icon, not below it */
+    > span:not(.neos-label) {
+      max-width: calc(100% - 14px - var(--spacing-Half));
+    }
+  }
+
+  /* as high as the title, however many lines it takes */
+  > a.neos-button {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    height: auto;
+    min-height: var(--unit);
   }
 }
 
@@ -294,17 +385,34 @@
 }
 
 @media (max-width: 767px) {
-  .neos.neos-module .search-replace-form {
-    grid-template-columns: minmax(0, 1fr);
-
-    > label[for],
-    .search-replace-form__options {
-      grid-column: 1;
-    }
+  .search-replace {
+    display: block;
   }
 
-  .neos.neos-module .search-replace-switch {
-    border-right: 0;
+  .search-replace-sidebar {
+    position: static;
+    max-height: none;
+    margin-bottom: var(--spacing-Full);
+  }
+
+  /* language and site only on request, the search itself stays */
+  .neos.neos-module .search-replace-form {
+    .search-replace-facets-toggle {
+      display: inline-block;
+      margin-bottom: var(--spacing-Full);
+
+      i {
+        margin-right: var(--spacing-Half);
+      }
+    }
+
+    .search-replace-facets {
+      display: none;
+    }
+
+    .search-replace-facets--open {
+      display: block;
+    }
   }
 
   /* too tall to stay on a small screen */

@@ -47,9 +47,17 @@
         <target state="translated">Website</target>
       </trans-unit>
 
-      <trans-unit id="form.all" xml:space="preserve">
-        <source>All</source>
-        <target state="translated">Alle</target>
+      <trans-unit id="form.language.all" xml:space="preserve">
+        <source>All languages</source>
+        <target state="translated">Alle Sprachen</target>
+      </trans-unit>
+      <trans-unit id="form.site.all" xml:space="preserve">
+        <source>All sites</source>
+        <target state="translated">Alle Websites</target>
+      </trans-unit>
+      <trans-unit id="filter.label" xml:space="preserve">
+        <source>Filters</source>
+        <target state="translated">Filter</target>
       </trans-unit>
 
       <trans-unit id="form.search" xml:space="preserve">

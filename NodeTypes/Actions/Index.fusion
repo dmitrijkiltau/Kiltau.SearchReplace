@@ -5,30 +5,34 @@ Kiltau.SearchReplace.SearchReplaceController.index = Neos.Fusion:Component {
     <section id="search-replace-module-content" hx-indicator="#indicator">
       <main class="neos-content neos-container-fluid">
         <div class="search-replace">
-          <Kiltau.SearchReplace:Component.SearchForm
-            query={query}
-            replacement={replacement}
-            replace={replace}
-            matchCase={matchCase}
-            wholeWords={wholeWords}
-            dimension={dimension}
-            site={site}
-            languages={languages}
-            sites={sites}
-          />
-          <div id="search-replace-results" aria-live="polite">
-            <Kiltau.SearchReplace:Component.Results
-              @if={isSearched}
+          <aside class="search-replace-sidebar">
+            <Kiltau.SearchReplace:Component.SearchForm
               query={query}
               replacement={replacement}
               replace={replace}
               matchCase={matchCase}
               wholeWords={wholeWords}
-              pages={pages}
-              count={count}
-              isTruncated={isTruncated}
-              isOutdated={isOutdated}
+              dimension={dimension}
+              site={site}
+              languages={languages}
+              sites={sites}
             />
+          </aside>
+          <div class="search-replace-main">
+            <div id="search-replace-results" aria-live="polite">
+              <Kiltau.SearchReplace:Component.Results
+                @if={isSearched}
+                query={query}
+                replacement={replacement}
+                replace={replace}
+                matchCase={matchCase}
+                wholeWords={wholeWords}
+                pages={pages}
+                count={count}
+                isTruncated={isTruncated}
+                isOutdated={isOutdated}
+              />
+            </div>
           </div>
         </div>
       </main>
