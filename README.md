@@ -70,6 +70,12 @@ All editors (`Neos.Neos:AbstractEditor`) can open the module. To limit it, chang
 
 The module is built on `kiltau/module-ui`. The built files in `Resources/Public/` are committed: after changing a source, run `npm install && npm run build` in the package directory.
 
+The tests in `Tests/Unit/` need nothing but PHPUnit. Those in `Tests/Functional/` run with Flow's functional test setup. They need MariaDB or MySQL, so set `driver: 'pdo_mysql'` and the database of your choice under `Neos.Flow.persistence.backendOptions` in `Configuration/Testing/Settings.yaml`. **Use a database of its own: it gets changed.** The tests bring their own content repository and node types.
+
+```bash
+FLOW_CONTEXT=Testing bin/phpunit -c Build/BuildEssentials/PhpUnit/FunctionalTests.xml <path to the package>/Tests/Functional
+```
+
 ## License
 
 [MIT](LICENSE)
