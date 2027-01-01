@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Kiltau\SearchReplace\Tests\Functional;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\SchemaTool;
 use Kiltau\SearchReplace\Service\PersonalWorkspace;
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceStatus;
@@ -30,6 +32,8 @@ class PersonalWorkspaceTest extends ContentRepositoryTestCase
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
+        // an aborted run leaves tables without a migration history, which the migrations fail on
+        (new SchemaTool(self::$bootstrap->getObjectManager()->get(EntityManagerInterface::class)))->dropDatabase();
         // workspaces have owners and roles in tables that only the migrations create
         $settings = self::$bootstrap->getObjectManager()->get(ConfigurationManager::class)
             ->getConfiguration(ConfigurationManager::CONFIGURATION_TYPE_SETTINGS, 'Neos.Flow');
