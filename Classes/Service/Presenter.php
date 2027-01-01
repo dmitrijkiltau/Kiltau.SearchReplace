@@ -7,6 +7,7 @@ namespace Kiltau\SearchReplace\Service;
 use Kiltau\SearchReplace\Domain\Occurrence;
 use Kiltau\SearchReplace\Domain\Outcome;
 use Kiltau\SearchReplace\Domain\PageMatches;
+use Kiltau\SearchReplace\Domain\Replacement;
 use Kiltau\SearchReplace\Domain\SearchResult;
 use Kiltau\SearchReplace\Domain\SearchTerm;
 use Kiltau\SearchReplace\Domain\Selection;
@@ -107,7 +108,20 @@ class Presenter
     }
 
     /**
-     * What was replaced and what was skipped, for each page
+     * @return array{id: string, query: string, replacement: string, count: int}
+     */
+    public function lastReplacement(Replacement $replacement): array
+    {
+        return [
+            'id' => $replacement->id,
+            'query' => $replacement->query,
+            'replacement' => $replacement->replacement,
+            'count' => $replacement->count(),
+        ];
+    }
+
+    /**
+     * What was replaced or restored and what was skipped, for each page
      *
      * @param list<Outcome> $outcomes
      * @return array{replaced: int, skipped: int, pages: list<array<string,mixed>>}

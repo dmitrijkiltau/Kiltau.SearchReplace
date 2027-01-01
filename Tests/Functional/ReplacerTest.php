@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kiltau\SearchReplace\Tests\Functional;
 
 use Kiltau\SearchReplace\Domain\Outcome;
+use Kiltau\SearchReplace\Domain\Replacement;
 use Kiltau\SearchReplace\Domain\SearchTerm;
 use Kiltau\SearchReplace\Domain\Selection;
 use Kiltau\SearchReplace\Domain\Skipped;
@@ -12,6 +13,7 @@ use Kiltau\SearchReplace\Service\ContentSearch;
 use Kiltau\SearchReplace\Service\Replacer;
 use Kiltau\SearchReplace\Tests\Functional\Fixtures\AuthProvider;
 use Neos\ContentRepository\Core\Feature\NodeRemoval\Command\RemoveNodeAggregate;
+use Neos\ContentRepository\Core\Feature\WorkspacePublication\Command\PublishWorkspace;
 use Neos\ContentRepository\Core\Feature\WorkspaceCreation\Command\CreateWorkspace;
 use Neos\ContentRepository\Core\SharedModel\Node\NodeAggregateId;
 use Neos\ContentRepository\Core\SharedModel\Node\NodeVariantSelectionStrategy;
@@ -82,8 +84,39 @@ class ReplacerTest extends ContentRepositoryTestCase
      */
     private function replace(SearchTerm $term, array $ids): array
     {
-        $outcomes = $this->objectManager->get(Replacer::class)
-            ->replace($this->contentRepository, $this->workspace, $term, $ids);
+        return $this->byValue($this->replacer()->replace($this->contentRepository, $this->workspace, $term, $ids));
+    }
+
+    /**
+     * Replaces every match of the preview
+     */
+    private function replaceAll(SearchTerm $term): Replacement
+    {
+        $outcomes = $this->replacer()->replace($this->contentRepository, $this->workspace, $term, $this->previewIds($term));
+        $replacement = Replacement::fromOutcomes($this->workspace, $term, $outcomes);
+        self::assertNotNull($replacement);
+        return $replacement;
+    }
+
+    /**
+     * @return array<string,Skipped|null> by node, property and language
+     */
+    private function undo(Replacement $replacement): array
+    {
+        return $this->byValue($this->replacer()->undo($this->contentRepository, $this->workspace, $replacement->changes));
+    }
+
+    private function replacer(): Replacer
+    {
+        return $this->objectManager->get(Replacer::class);
+    }
+
+    /**
+     * @param list<Outcome> $outcomes
+     * @return array<string,Skipped|null>
+     */
+    private function byValue(array $outcomes): array
+    {
         $result = [];
         foreach ($outcomes as $outcome) {
             $result[$this->key($outcome)] = $outcome->skipped;
@@ -219,5 +252,84 @@ class ReplacerTest extends ContentRepositoryTestCase
         self::assertSame(['first.text.en' => Skipped::Failed, 'second.text.en' => null], $outcomes);
         self::assertSame('old', $this->property($this->workspace, 'first', 'en', 'text'));
         self::assertSame('new', $this->property($this->workspace, 'second', 'en', 'text'));
+    }
+
+    public function testUndoPutsBackThePreviousValuesInTheWorkspace(): void
+    {
+        $this->given([
+            'first' => ['en' => ['text' => '<p>old <strong>old</strong></p>'], 'de' => ['text' => 'old']],
+            'second' => ['en' => ['text' => 'old']],
+        ]);
+        $replacement = $this->replaceAll(new SearchTerm('old', 'new'));
+        self::assertSame(4, $replacement->count());
+
+        $outcomes = $this->undo($replacement);
+
+        self::assertSame(['first.text.de' => null, 'first.text.en' => null, 'second.text.en' => null], $outcomes);
+        self::assertSame('<p>old <strong>old</strong></p>', $this->property($this->workspace, 'first', 'en', 'text'));
+        self::assertSame('old', $this->property($this->workspace, 'first', 'de', 'text'));
+        self::assertSame('old', $this->property($this->workspace, 'second', 'en', 'text'));
+    }
+
+    public function testUndoKeepsAValueThatChangedSinceTheReplacement(): void
+    {
+        $this->given(['first' => ['en' => ['text' => 'old']], 'second' => ['en' => ['text' => 'old']]]);
+        $replacement = $this->replaceAll(new SearchTerm('old', 'new'));
+        $this->setProperties($this->workspace, 'first', 'en', ['text' => 'new, edited meanwhile']);
+
+        $outcomes = $this->undo($replacement);
+
+        self::assertSame(['first.text.en' => Skipped::Changed, 'second.text.en' => null], $outcomes);
+        self::assertSame('new, edited meanwhile', $this->property($this->workspace, 'first', 'en', 'text'));
+        self::assertSame('old', $this->property($this->workspace, 'second', 'en', 'text'));
+    }
+
+    public function testUndoChangesASharedValueInEveryLanguage(): void
+    {
+        $this->given(['first' => ['en' => ['keyword' => 'old']]]);
+        $replacement = $this->replaceAll(new SearchTerm('old', 'new'));
+
+        $this->undo($replacement);
+
+        self::assertSame('old', $this->property($this->workspace, 'first', 'en', 'keyword'));
+        self::assertSame('old', $this->property($this->workspace, 'first', 'de', 'keyword'));
+    }
+
+    public function testUndoAfterPublishingChangesTheWorkspaceOnly(): void
+    {
+        $this->given(['first' => ['en' => ['text' => 'old']]]);
+        $replacement = $this->replaceAll(new SearchTerm('old', 'new'));
+        $this->handle(PublishWorkspace::create($this->workspace));
+
+        self::assertSame(['first.text.en' => null], $this->undo($replacement));
+        self::assertSame('old', $this->property($this->workspace, 'first', 'en', 'text'));
+        self::assertSame('new', $this->property($this->live, 'first', 'en', 'text'));
+    }
+
+    public function testUndoReportsWhatItCannotRestore(): void
+    {
+        $this->given(['first' => ['en' => ['text' => 'old']], 'second' => ['en' => ['text' => 'old']]]);
+        $replacement = $this->replaceAll(new SearchTerm('old', 'new'));
+        AuthProvider::$denied = ['first'];
+        $this->handle(RemoveNodeAggregate::create(
+            $this->workspace,
+            NodeAggregateId::fromString('second'),
+            $this->dimension(self::LANGUAGE_EN),
+            NodeVariantSelectionStrategy::STRATEGY_ALL_VARIANTS,
+        ));
+
+        $outcomes = $this->undo($replacement);
+
+        self::assertSame(['first.text.en' => Skipped::Denied, 'gone.text.en' => Skipped::Missing], $outcomes);
+        self::assertSame('new', $this->property($this->workspace, 'first', 'en', 'text'));
+    }
+
+    public function testOnlyWhatWasReplacedCanBeUndone(): void
+    {
+        $this->given(['first' => ['en' => ['short' => 'old', 'text' => 'old']]]);
+
+        $replacement = $this->replaceAll(new SearchTerm('old', 'much too long'));
+
+        self::assertSame(['text'], array_column($replacement->changes, 'propertyName'));
     }
 }

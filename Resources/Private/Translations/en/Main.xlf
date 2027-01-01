@@ -159,6 +159,34 @@
       <trans-unit id="skipped.failed" xml:space="preserve">
         <source>Could not be saved, see the log</source>
       </trans-unit>
+
+      <trans-unit id="report.restored" xml:space="preserve">
+        <source>Restored: {0}.</source>
+      </trans-unit>
+
+      <trans-unit id="report.pageRestored" xml:space="preserve">
+        <source>Restored: {0}</source>
+      </trans-unit>
+
+      <trans-unit id="skipped.changedSinceReplacement" xml:space="preserve">
+        <source>Changed since the replacement</source>
+      </trans-unit>
+
+      <trans-unit id="undo.button" xml:space="preserve">
+        <source>Undo replacement</source>
+      </trans-unit>
+
+      <trans-unit id="undo.gone" xml:space="preserve">
+        <source>This is no longer the last replacement, so it cannot be undone.</source>
+      </trans-unit>
+
+      <trans-unit id="last.replaced" xml:space="preserve">
+        <source>Last replacement: “{0}” with “{2}”, matches: {1}.</source>
+      </trans-unit>
+
+      <trans-unit id="last.deleted" xml:space="preserve">
+        <source>Last replacement: “{0}” deleted, matches: {1}.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

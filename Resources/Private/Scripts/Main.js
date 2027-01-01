@@ -53,7 +53,7 @@ document.addEventListener("keydown", (event) => {
 let timer;
 const searchAgain = () => {
 	const form = searchForm();
-	if (form && field(form, "query").value && document.querySelector("#ui-results > *")) {
+	if (form && field(form, "query").value && document.querySelector("#ui-results > :not(.search-replace-last)")) {
 		form.requestSubmit();
 	}
 };

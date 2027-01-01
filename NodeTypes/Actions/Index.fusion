@@ -16,6 +16,7 @@ Kiltau.SearchReplace.SearchReplaceController.index = Neos.Fusion:Component {
       />
       <div aria-live="polite">
         <Kiltau.ModuleUi:Component.Results>
+          <Kiltau.SearchReplace:Component.LastReplacement @if={last} last={last}/>
           <Kiltau.SearchReplace:Component.Results
             @if={isSearched}
             query={query}

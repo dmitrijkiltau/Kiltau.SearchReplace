@@ -1,9 +1,12 @@
 ##
-# What was replaced and what was skipped
+# What was replaced, or restored by undoing, and what was skipped
 #
 prototype(Kiltau.SearchReplace:Component.Report) < prototype(Neos.Fusion:Component) {
   report = null
   workspaceName = ''
+  /// the replacement to undo, NULL if there is none
+  undoId = null
+  isUndo = false
 
   @private {
     i18n = ${I18n.id('').source('Main').package('Kiltau.SearchReplace')}
@@ -22,7 +25,7 @@ prototype(Kiltau.SearchReplace:Component.Report) < prototype(Neos.Fusion:Compone
 
   renderer = afx`
     <p class="search-replace-summary" role="status">
-      {private.i18n.id('report.replaced').arguments([props.report.replaced]).translate()}
+      {private.i18n.id(props.isUndo ? 'report.restored' : 'report.replaced').arguments([props.report.replaced]).translate()}
       {props.report.skipped > 0 ? ' ' + private.i18n.id('report.skipped').arguments([props.report.skipped]).translate() : ''}
     </p>
     <ul class="search-replace-report">
@@ -31,19 +34,20 @@ prototype(Kiltau.SearchReplace:Component.Report) < prototype(Neos.Fusion:Compone
           <Kiltau.ModuleUi:Component.Icon icon={page.icon}/>
           <span>{page.label == null ? private.i18n.id('report.unknownPage').translate() : String.htmlSpecialChars(page.label)}</span>
           <Kiltau.ModuleUi:Component.Badge @if={page.language} label={page.language}/>
-          <span @if={page.replaced > 0} class="ui-subtle">{private.i18n.id('report.pageReplaced').arguments([page.replaced]).translate()}</span>
+          <span @if={page.replaced > 0} class="ui-subtle">{private.i18n.id(props.isUndo ? 'report.pageRestored' : 'report.pageReplaced').arguments([page.replaced]).translate()}</span>
           <ul @if={Array.length(page.skipped) > 0}>
             <Neos.Fusion:Loop items={page.skipped} itemName="skipped">
               <li class="search-replace-warning">
-                {String.htmlSpecialChars(skipped.element)}{': '}{private.i18n.id('skipped.' + skipped.reason).translate()}{' (' + skipped.count + ')'}
+                {String.htmlSpecialChars(skipped.element)}{': '}{private.i18n.id(props.isUndo && skipped.reason == 'changed' ? 'skipped.changedSinceReplacement' : 'skipped.' + skipped.reason).translate()}{' (' + skipped.count + ')'}
               </li>
             </Neos.Fusion:Loop>
           </ul>
         </li>
       </Neos.Fusion:Loop>
     </ul>
-    <p @if={props.report.replaced > 0}>
+    <p @if={props.report.replaced > 0} class="search-replace-report-actions">
       <Kiltau.ModuleUi:Component.Button isPrimary={true} href={private.reviewUri} label={private.i18n.id('report.review').translate()}/>
+      <Kiltau.SearchReplace:Component.UndoButton @if={props.undoId} replacementId={props.undoId}/>
     </p>
   `
 }

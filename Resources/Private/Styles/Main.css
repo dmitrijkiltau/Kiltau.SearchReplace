@@ -19,6 +19,36 @@
   margin-bottom: 0;
 }
 
+.search-replace-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-Half);
+}
+
+/* a row like those of the report, its button at the end like the one of the toolbar */
+.neos.neos-module .search-replace-last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--spacing-Full);
+  margin-bottom: var(--spacing-Half);
+  padding-left: var(--spacing-Full);
+  background-color: var(--grayMedium);
+
+  p {
+    margin: 0;
+    padding: 10px 0;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  /* in line with the text above */
+  + .ui-empty {
+    padding-inline: var(--spacing-Full);
+  }
+}
+
 .search-replace-warning {
   color: var(--orange);
 }
@@ -294,6 +324,15 @@
 
   .search-replace-actions {
     margin-left: 0;
+  }
+
+  /* the button below its text */
+  .neos.neos-module .search-replace-last {
+    padding: 0 var(--spacing-Full) var(--spacing-Half);
+
+    p {
+      flex-basis: 100%;
+    }
   }
 
   .neos.neos-module .search-replace-match__row {

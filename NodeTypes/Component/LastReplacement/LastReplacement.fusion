@@ -1,0 +1,24 @@
+##
+# The last replacement, so it can be undone after leaving its report
+#
+prototype(Kiltau.SearchReplace:Component.LastReplacement) < prototype(Neos.Fusion:Component) {
+  /// as Presenter.lastReplacement() returns it
+  last = null
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.SearchReplace')}
+  }
+
+  renderer = afx`
+    <div class="search-replace-last">
+      <p>
+        {private.i18n.id(props.last.replacement == '' ? 'last.deleted' : 'last.replaced').arguments([
+          String.htmlSpecialChars(props.last.query),
+          props.last.count,
+          String.htmlSpecialChars(props.last.replacement)
+        ]).translate()}
+      </p>
+      <Kiltau.SearchReplace:Component.UndoButton replacementId={props.last.id}/>
+    </div>
+  `
+}

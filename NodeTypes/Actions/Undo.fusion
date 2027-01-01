@@ -1,0 +1,11 @@
+##
+# Loaded in place of the results
+#
+Kiltau.SearchReplace.SearchReplaceController.undo = Neos.Fusion:Component {
+  renderer = afx`
+    <Kiltau.SearchReplace:Component.Report @if={report} report={report} workspaceName={workspaceName} isUndo={true}/>
+    <p @if={!report} class="search-replace-warning" role="status">
+      {I18n.translate('undo.gone', null, [], 'Main', 'Kiltau.SearchReplace')}
+    </p>
+  `
+}

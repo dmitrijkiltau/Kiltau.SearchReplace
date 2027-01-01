@@ -199,6 +199,41 @@
         <source>Could not be saved, see the log</source>
         <target state="translated">Konnte nicht gespeichert werden, siehe Log</target>
       </trans-unit>
+
+      <trans-unit id="report.restored" xml:space="preserve">
+        <source>Restored: {0}.</source>
+        <target state="translated">Wiederhergestellt: {0}.</target>
+      </trans-unit>
+
+      <trans-unit id="report.pageRestored" xml:space="preserve">
+        <source>Restored: {0}</source>
+        <target state="translated">Wiederhergestellt: {0}</target>
+      </trans-unit>
+
+      <trans-unit id="skipped.changedSinceReplacement" xml:space="preserve">
+        <source>Changed since the replacement</source>
+        <target state="translated">Seit dem Ersetzen geändert</target>
+      </trans-unit>
+
+      <trans-unit id="undo.button" xml:space="preserve">
+        <source>Undo replacement</source>
+        <target state="translated">Ersetzung rückgängig machen</target>
+      </trans-unit>
+
+      <trans-unit id="undo.gone" xml:space="preserve">
+        <source>This is no longer the last replacement, so it cannot be undone.</source>
+        <target state="translated">Dies ist nicht mehr die letzte Ersetzung und kann nicht rückgängig gemacht werden.</target>
+      </trans-unit>
+
+      <trans-unit id="last.replaced" xml:space="preserve">
+        <source>Last replacement: “{0}” with “{2}”, matches: {1}.</source>
+        <target state="translated">Letzte Ersetzung: „{0}“ durch „{2}“, Treffer: {1}.</target>
+      </trans-unit>
+
+      <trans-unit id="last.deleted" xml:space="preserve">
+        <source>Last replacement: “{0}” deleted, matches: {1}.</source>
+        <target state="translated">Letzte Ersetzung: „{0}“ gelöscht, Treffer: {1}.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

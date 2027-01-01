@@ -1,0 +1,24 @@
+##
+# Undoes a replacement. The report of that takes the place of the results.
+#
+prototype(Kiltau.SearchReplace:Component.UndoButton) < prototype(Neos.Fusion:Component) {
+  replacementId = ''
+
+  @private {
+    undoUri = Neos.Fusion:ActionUri {
+      action = 'undo'
+      format = 'htmx'
+    }
+  }
+
+  renderer = afx`
+    <Kiltau.ModuleUi:Component.Button
+      label={I18n.translate('undo.button', null, [], 'Main', 'Kiltau.SearchReplace')}
+      attributes.hx-post={private.undoUri}
+      attributes.hx-vals={Json.stringify({'moduleArguments[id]': props.replacementId})}
+      attributes.hx-target="#ui-results"
+      attributes.hx-swap="innerHTML"
+      attributes.hx-disabled-elt="this"
+    />
+  `
+}

@@ -9,6 +9,7 @@ A backend module for Neos CMS, *Management → Search and replace*, that finds t
 1. Search. Matches are grouped by page and language, and can be limited to a language or site, match the case or whole words only.
 2. Tick *Replace* and enter the replacement to preview each result. An empty replacement deletes the text.
 3. Deselect what should stay and click *Replace selected*. A report lists what was replaced and skipped.
+4. *Undo replacement* puts the previous values back in your workspace.
 
 At most 500 matches are listed. Hidden content is included and marked; deleted content and whatever you may not read are left out. An outdated workspace without changes is updated first, one with changes is searched as it is, with a warning.
 
@@ -62,7 +63,7 @@ All editors (`Neos.Neos:AbstractEditor`) can open the module. To limit it, chang
 
 ## Limits
 
-- There is no undo. Discarding in the workspace module also discards your other changes to the same content.
+- Only the last replacement can be undone, once, until you log out or your session expires. A value changed since then is skipped. Undone elements still count as changes in your workspace. If you published the replacement, publish the undo as well.
 - No regular expressions.
 - Link targets, asset titles and references are not searched.
 

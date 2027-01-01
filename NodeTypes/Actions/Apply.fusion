@@ -3,6 +3,6 @@
 #
 Kiltau.SearchReplace.SearchReplaceController.apply = Neos.Fusion:Component {
   renderer = afx`
-    <Kiltau.SearchReplace:Component.Report report={report} workspaceName={workspaceName}/>
+    <Kiltau.SearchReplace:Component.Report report={report} workspaceName={workspaceName} undoId={undoId}/>
   `
 }

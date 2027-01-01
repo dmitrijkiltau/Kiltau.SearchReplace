@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Kiltau\SearchReplace\Controller;
 
+use Kiltau\SearchReplace\Domain\Replacement;
 use Kiltau\SearchReplace\Domain\SearchTerm;
 use Kiltau\SearchReplace\Service\ContentAccess;
 use Kiltau\SearchReplace\Service\ContentSearch;
 use Kiltau\SearchReplace\Service\Labels;
+use Kiltau\SearchReplace\Service\LastReplacement;
 use Kiltau\SearchReplace\Service\PersonalWorkspace;
 use Kiltau\SearchReplace\Service\Presenter;
 use Kiltau\SearchReplace\Service\Replacer;
@@ -43,6 +45,9 @@ class SearchReplaceController extends AbstractModuleController
 
     #[Flow\Inject]
     protected Replacer $replacer;
+
+    #[Flow\Inject]
+    protected LastReplacement $lastReplacement;
 
     #[Flow\Inject]
     protected Presenter $presenter;
@@ -94,7 +99,16 @@ class SearchReplaceController extends AbstractModuleController
             $pages = $this->presenter->pages($contentRepository, $workspace->workspaceName, $term, $result, $replace);
         }
 
+        // the workspace is only asked for once there is something to undo
+        $last = null;
+        if ($this->lastReplacement->has($contentRepository->id)) {
+            $workspaceName = $this->personalWorkspace->prepare($contentRepository)->workspaceName;
+            $found = $this->lastReplacement->find($contentRepository->id, $workspaceName);
+            $last = $found === null ? null : $this->presenter->lastReplacement($found);
+        }
+
         $this->view->assignMultiple([
+            'last' => $last,
             'query' => $query,
             'replacement' => $replacement,
             'replace' => $replace,
@@ -130,19 +144,56 @@ class SearchReplaceController extends AbstractModuleController
         bool $wholeWords = false,
         array $matches = [],
     ): void {
-        // Flow protects only unsafe methods against CSRF
-        if ($this->request->getHttpRequest()->getMethod() !== 'POST') {
-            $this->throwStatus(405);
-        }
+        $this->requirePost();
         $contentRepository = $this->contentRepository();
         $term = new SearchTerm($query, $replacement, $matchCase, $wholeWords);
         $workspaceName = $this->personalWorkspace->prepare($contentRepository)->workspaceName;
         $outcomes = $this->replacer->replace($contentRepository, $workspaceName, $term, $matches);
 
+        $last = Replacement::fromOutcomes($workspaceName, $term, $outcomes);
+        if ($last !== null) {
+            $this->lastReplacement->remember($contentRepository->id, $last);
+        }
+
+        $this->view->assignMultiple([
+            'report' => $this->presenter->report($contentRepository, $outcomes),
+            'workspaceName' => $workspaceName->value,
+            'undoId' => $last?->id,
+        ]);
+    }
+
+    /**
+     * Undoes the last replacement, once. Loaded by htmx in place of the results.
+     *
+     * @param string $id of that replacement, so an older view cannot undo a later one
+     */
+    public function undoAction(string $id): void
+    {
+        $this->requirePost();
+        $contentRepository = $this->contentRepository();
+        $workspaceName = $this->personalWorkspace->prepare($contentRepository)->workspaceName;
+        $last = $this->lastReplacement->find($contentRepository->id, $workspaceName);
+        if ($last === null || $last->id !== $id) {
+            $this->view->assign('report', null);
+            return;
+        }
+        $this->lastReplacement->forget($contentRepository->id);
+        $outcomes = $this->replacer->undo($contentRepository, $workspaceName, $last->changes);
+
         $this->view->assignMultiple([
             'report' => $this->presenter->report($contentRepository, $outcomes),
             'workspaceName' => $workspaceName->value,
         ]);
+    }
+
+    /**
+     * Flow protects only unsafe methods against CSRF
+     */
+    private function requirePost(): void
+    {
+        if ($this->request->getHttpRequest()->getMethod() !== 'POST') {
+            $this->throwStatus(405);
+        }
     }
 
     private function contentRepository(): ContentRepository
