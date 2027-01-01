@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace Kiltau\SearchReplace\Service;
 
+use Kiltau\SearchReplace\Domain\InvalidExpression;
 use Kiltau\SearchReplace\Domain\PageMatches;
+use Kiltau\SearchReplace\Domain\Scope;
 use Kiltau\SearchReplace\Domain\SearchResult;
 use Kiltau\SearchReplace\Domain\SearchTerm;
 use Kiltau\SearchReplace\Domain\TextMatcher;
 use Kiltau\SearchReplace\Domain\ValueMatches;
 use Neos\ContentRepository\Core\ContentRepository;
 use Neos\ContentRepository\Core\DimensionSpace\DimensionSpacePoint;
+use Neos\ContentRepository\Core\Projection\ContentGraph\ContentSubgraphInterface;
+use Neos\ContentRepository\Core\Projection\ContentGraph\Filter\FindAncestorNodesFilter;
 use Neos\ContentRepository\Core\Projection\ContentGraph\Filter\FindChildNodesFilter;
 use Neos\ContentRepository\Core\Projection\ContentGraph\Filter\FindSubtreeFilter;
+use Neos\ContentRepository\Core\NodeType\NodeTypeName;
 use Neos\ContentRepository\Core\Projection\ContentGraph\Subtree;
+use Neos\ContentRepository\Core\SharedModel\Node\NodeAggregateId;
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\Flow\Annotations as Flow;
 use Neos\Neos\Domain\Service\NodeTypeNameFactory;
@@ -30,15 +36,15 @@ class ContentSearch
     protected ContentAccess $contentAccess;
 
     /**
-     * @param string|null $dimension hash of the only language to search, NULL for all
-     * @param string|null $site node name of the only site to search, NULL for all
+     * @param int $limit of the matches listed
+     * @throws InvalidExpression
      */
     public function search(
         ContentRepository $contentRepository,
         WorkspaceName $workspaceName,
         SearchTerm $term,
-        ?string $dimension = null,
-        ?string $site = null,
+        Scope $scope = new Scope(),
+        int $limit = self::LIMIT,
     ): SearchResult {
         $pages = [];
         $count = 0;
@@ -46,7 +52,7 @@ class ContentSearch
         // values that are the same in every language are listed once
         $shared = [];
         foreach ($this->contentAccess->dimensions($contentRepository) as $hash => $dimensionSpacePoint) {
-            if ($term->isEmpty() || ($dimension !== null && $dimension !== $hash)) {
+            if ($term->isEmpty() || ($scope->dimension !== null && $scope->dimension !== $hash)) {
                 continue;
             }
             $subgraph = $this->contentAccess->subgraph($contentRepository, $workspaceName, $dimensionSpacePoint);
@@ -54,13 +60,17 @@ class ContentSearch
             if ($sitesRoot === null) {
                 continue;
             }
+            // the chosen page and those above it, one of which has to be a site
+            $path = $scope->page === null ? null : $this->path($subgraph, $scope->page);
             foreach ($subgraph->findChildNodes($sitesRoot->aggregateId, FindChildNodesFilter::create()) as $siteNode) {
-                if ($site !== null && $siteNode->name?->value !== $site) {
+                if (($scope->site !== null && $siteNode->name?->value !== $scope->site)
+                    || ($path !== null && !in_array($siteNode->aggregateId->value, $path, true))
+                ) {
                     continue;
                 }
-                $subtree = $subgraph->findSubtree($siteNode->aggregateId, FindSubtreeFilter::create());
+                $subtree = $subgraph->findSubtree($scope->page ?? $siteNode->aggregateId, FindSubtreeFilter::create());
                 if ($subtree !== null) {
-                    $this->searchPage($contentRepository, $subtree, $dimensionSpacePoint, $term, $pages, $count, $isTruncated, $shared);
+                    $this->searchPage($contentRepository, $subtree, $dimensionSpacePoint, $term, $scope->nodeType, $limit, $pages, $count, $isTruncated, $shared);
                 }
                 if ($isTruncated) {
                     break 2;
@@ -68,6 +78,18 @@ class ContentSearch
             }
         }
         return new SearchResult($pages, $count, $isTruncated);
+    }
+
+    /**
+     * @return list<string> the id of the node and of those above it
+     */
+    private function path(ContentSubgraphInterface $subgraph, NodeAggregateId $node): array
+    {
+        $path = [$node->value];
+        foreach ($subgraph->findAncestorNodes($node, FindAncestorNodesFilter::create()) as $ancestor) {
+            $path[] = $ancestor->aggregateId->value;
+        }
+        return $path;
     }
 
     /**
@@ -81,6 +103,8 @@ class ContentSearch
         Subtree $page,
         DimensionSpacePoint $dimension,
         SearchTerm $term,
+        ?NodeTypeName $nodeType,
+        int $limit,
         array &$pages,
         int &$count,
         bool &$isTruncated,
@@ -109,22 +133,25 @@ class ContentSearch
             if ($node->originDimensionSpacePoint->hash !== $dimension->hash) {
                 continue;
             }
+            if ($nodeType !== null && !$contentRepository->getNodeTypeManager()->getNodeType($node->nodeTypeName)?->isOfType($nodeType)) {
+                continue;
+            }
             foreach ($this->contentAccess->textProperties($contentRepository, $node) as $property) {
                 $value = $node->getProperty($property->name);
                 $key = $node->aggregateId->value . ':' . $property->name;
                 if (!is_string($value) || isset($shared[$key])) {
                     continue;
                 }
-                $occurrences = TextMatcher::find($value, $property->isHtml, $term);
+                $occurrences = TextMatcher::find($value, $property->isHtml, $term, $property->isLink);
                 if ($occurrences === []) {
                     continue;
                 }
                 if ($property->isShared) {
                     $shared[$key] = true;
                 }
-                if (count($occurrences) > self::LIMIT - $count) {
+                if (count($occurrences) > $limit - $count) {
                     $isTruncated = true;
-                    $occurrences = array_slice($occurrences, 0, self::LIMIT - $count);
+                    $occurrences = array_slice($occurrences, 0, $limit - $count);
                     if ($occurrences === []) {
                         break;
                     }
@@ -138,7 +165,7 @@ class ContentSearch
         }
         foreach ($subpages as $subpage) {
             if (!$isTruncated) {
-                $this->searchPage($contentRepository, $subpage, $dimension, $term, $pages, $count, $isTruncated, $shared);
+                $this->searchPage($contentRepository, $subpage, $dimension, $term, $nodeType, $limit, $pages, $count, $isTruncated, $shared);
             }
         }
     }

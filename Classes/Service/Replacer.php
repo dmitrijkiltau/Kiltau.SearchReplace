@@ -50,8 +50,13 @@ class Replacer
                         'hash' => $hash,
                         'count' => count($indexes),
                         'value' => static function (string $value, TextProperty $property) use ($term, $indexes): string|Skipped {
-                            $new = TextMatcher::replace($value, $property->isHtml, $term, $indexes);
-                            return $new !== $value && $property->exceedsMaximumLength($value, $new) ? Skipped::TooLong : $new;
+                            $new = TextMatcher::replace($value, $property->isHtml, $term, $indexes, $property->isLink);
+                            return match (true) {
+                                $new === $value => $new,
+                                $property->exceedsMaximumLength($value, $new) => Skipped::TooLong,
+                                TextMatcher::addsUnsafeLink($value, $new, $property->isHtml, $property->isLink) => Skipped::UnsafeLink,
+                                default => $new,
+                            };
                         },
                     ];
                 }
@@ -166,6 +171,12 @@ class Replacer
         }
         $skipped = null;
         try {
+            if ($this->contentAccess->isDenied($node)) {
+                foreach ($written as $name => [$count]) {
+                    $outcomes[] = $outcome((string)$name, $count, Skipped::Denied);
+                }
+                return $outcomes;
+            }
             $contentRepository->handle(SetNodeProperties::create(
                 $workspaceName,
                 $node->aggregateId,

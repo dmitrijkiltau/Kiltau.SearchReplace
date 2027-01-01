@@ -19,6 +19,10 @@ final readonly class Occurrence
      * @param string $text the matched text as it is visible
      * @param string $after visible text behind the match
      * @param bool $crossesFormatting part of the match is formatted differently, so it cannot be replaced
+     * @param string $replacement what takes its place, as it is visible
+     * @param string $written what takes its place in the value
+     * @param bool $isLink the match is in the address of a link
+     * @param string|null $linkText the text of that link, NULL if the value is the address
      */
     public function __construct(
         public int $index,
@@ -28,6 +32,10 @@ final readonly class Occurrence
         public string $text,
         public string $after,
         public bool $crossesFormatting,
+        public string $replacement = '',
+        public string $written = '',
+        public bool $isLink = false,
+        public ?string $linkText = null,
     ) {
     }
 }

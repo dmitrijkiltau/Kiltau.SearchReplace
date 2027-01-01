@@ -15,6 +15,16 @@ prototype(Kiltau.SearchReplace:Component.SearchForm) < prototype(Neos.Fusion:Com
   languages = ${{}}
   /// array<string,string> names by site node name
   sites = ${{}}
+  regex = false
+  linkTargets = false
+  /// the chosen page node aggregate id, empty for all
+  page = ''
+  /// the chosen node type name, empty for all
+  nodeType = ''
+  /// as FilterChoices.page() returns it
+  chosenPage = null
+  /// as FilterChoices.nodeTypes() returns them
+  nodeTypes = ${{}}
 
   @private {
     i18n = ${I18n.id('').source('Main').package('Kiltau.SearchReplace')}
@@ -32,6 +42,8 @@ prototype(Kiltau.SearchReplace:Component.SearchForm) < prototype(Neos.Fusion:Com
         replace = ${props.replace ? '1' : null}
         matchCase = ${props.matchCase ? '1' : null}
         wholeWords = ${props.wholeWords ? '1' : null}
+        regex = ${props.regex ? '1' : null}
+        linkTargets = ${props.linkTargets ? '1' : null}
       }
     }
     reset = ${I18n.translate('filter.reset', null, [], 'Main', 'Kiltau.ModuleUi')}
@@ -74,6 +86,14 @@ prototype(Kiltau.SearchReplace:Component.SearchForm) < prototype(Neos.Fusion:Com
         {private.i18n.id('form.wholeWords').translate()}
       </label>
       <label class="neos-checkbox">
+        <input type="checkbox" class="search-replace-regex" name="moduleArguments[regex]" value="1" checked={props.regex}/><span></span>
+        {private.i18n.id('form.regex').translate()}
+      </label>
+      <label class="neos-checkbox">
+        <input type="checkbox" name="moduleArguments[linkTargets]" value="1" checked={props.linkTargets}/><span></span>
+        {private.i18n.id('form.linkTargets').translate()}
+      </label>
+      <label class="neos-checkbox">
         <input type="checkbox" class="search-replace-mode" name="moduleArguments[replace]" value="1" checked={props.replace}/><span></span>
         {private.i18n.id('form.replace').translate()}
       </label>
@@ -86,6 +106,7 @@ prototype(Kiltau.SearchReplace:Component.SearchForm) < prototype(Neos.Fusion:Com
         placeholder={private.i18n.id('form.replacement').translate()}
         aria-label={private.i18n.id('form.replacement').translate()}
       >{String.htmlSpecialChars(props.replacement)}</textarea>
+      <p class="search-replace-hint">{private.i18n.id('form.groups').translate()}</p>
 
       <Kiltau.ModuleUi:Component.Button
         type="submit"
@@ -95,7 +116,6 @@ prototype(Kiltau.SearchReplace:Component.SearchForm) < prototype(Neos.Fusion:Com
       />
 
       <Kiltau.ModuleUi:Component.Button
-        @if={Array.length(props.languages) > 1 || Array.length(props.sites) > 1}
         icon="filter"
         className="search-replace-facets-toggle"
         label={private.i18n.id('filter.label').translate()}
@@ -119,9 +139,20 @@ prototype(Kiltau.SearchReplace:Component.SearchForm) < prototype(Neos.Fusion:Com
           options={props.sites}
           value={props.site}
         />
+        <Kiltau.SearchReplace:Component.PageFilter page={props.page} chosenPage={props.chosenPage}/>
+        <Kiltau.SearchReplace:Component.Select
+          legend={private.i18n.id('form.nodeType').translate()}
+          name="moduleArguments[nodeType]"
+          emptyLabel={private.i18n.id('form.nodeType.all').translate()}
+          groups={[
+            {label: I18n.translate('form.nodeType.document', null, [], 'Main', 'Kiltau.SearchReplace'), options: props.nodeTypes.document},
+            {label: I18n.translate('form.nodeType.content', null, [], 'Main', 'Kiltau.SearchReplace'), options: props.nodeTypes.content}
+          ]}
+          value={props.nodeType}
+        />
         <div id="ui-filter-reset">
           <a
-            @if={props.dimension || props.site}
+            @if={props.dimension || props.site || props.page || props.nodeType}
             class="ui-button"
             href={private.resetUri}
             hx-get={private.resetUri}

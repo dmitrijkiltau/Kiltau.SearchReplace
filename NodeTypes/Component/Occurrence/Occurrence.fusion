@@ -18,8 +18,10 @@ prototype(Kiltau.SearchReplace:Component.Occurrence) < prototype(Neos.Fusion:Com
         <span class="search-replace-match__element">
           <Kiltau.ModuleUi:Component.Icon icon={props.row.icon}/>
           <span>{String.htmlSpecialChars(props.row.element)}</span>
+          <Kiltau.ModuleUi:Component.Badge @if={props.row.isLink} label={private.i18n.id('link').translate()}/>
           <Kiltau.ModuleUi:Component.Badge @if={props.row.isHidden} label={private.i18n.id('hidden').translate()}/>
           <Kiltau.ModuleUi:Component.Badge @if={props.row.isShared} label={private.i18n.id('shared').translate()}/>
+          <span @if={props.row.linkText} class="search-replace-match__link">{String.htmlSpecialChars(props.row.linkText)}</span>
         </span>
         <span class="search-replace-match__text">
           <span>{String.htmlSpecialChars(props.row.before)}</span><mark @if={!private.isChange}>{String.htmlSpecialChars(props.row.text)}</mark><del @if={private.isChange}>{String.htmlSpecialChars(props.row.text)}</del><ins @if={private.isChange && props.row.replacement != ''}>{String.htmlSpecialChars(props.row.replacement)}</ins><span>{String.htmlSpecialChars(props.row.after)}</span>

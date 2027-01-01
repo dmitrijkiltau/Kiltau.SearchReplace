@@ -7,8 +7,8 @@ namespace Kiltau\SearchReplace\Domain;
 use Neos\Flow\Annotations as Flow;
 
 /**
- * A property that is searched: a string property an editor writes inline or into a text field or text area.
- * A property can decide for itself with "options.searchReplace.enabled".
+ * A property that is searched: a string property an editor writes inline or into a text field or text area, or, as the
+ * address of a link, into the link editor. A property can decide for itself with "options.searchReplace.enabled".
  */
 #[Flow\Proxy(false)]
 final readonly class TextProperty
@@ -18,11 +18,14 @@ final readonly class TextProperty
         'Neos.Neos/Inspector/Editors/TextAreaEditor',
     ];
 
+    private const string LINK_EDITOR = 'Neos.Neos/Inspector/Editors/LinkEditor';
+
     /**
      * @param bool $isHtml values written inline are HTML, text fields hold plain text
      * @param int|null $maximumLength the longest value the editor accepts, the content repository does not check it
      * @param bool $lengthIgnoresHtml whether tags count for the maximum length
      * @param bool $isShared the value is the same in every language
+     * @param bool $isLink the value is the address of a link, searched only with link targets
      */
     public function __construct(
         public string $name,
@@ -30,6 +33,7 @@ final readonly class TextProperty
         public ?int $maximumLength = null,
         public bool $lengthIgnoresHtml = false,
         public bool $isShared = false,
+        public bool $isLink = false,
     ) {
     }
 
@@ -46,10 +50,12 @@ final readonly class TextProperty
                 continue;
             }
             $isInline = ($configuration['ui']['inlineEditable'] ?? false) === true;
+            $editor = $configuration['ui']['inspector']['editor'] ?? null;
+            $isLink = !$isInline && $editor === self::LINK_EDITOR;
             $enabled = $configuration['options']['searchReplace']['enabled'] ?? null;
             if (!(is_bool($enabled)
                 ? $enabled
-                : $isInline || in_array($configuration['ui']['inspector']['editor'] ?? null, self::TEXT_EDITORS, true))
+                : $isInline || $isLink || in_array($editor, self::TEXT_EDITORS, true))
             ) {
                 continue;
             }
@@ -64,6 +70,7 @@ final readonly class TextProperty
                 $limits === [] ? null : (int)min($limits),
                 (bool)($validator['ignoreHtml'] ?? false),
                 ($configuration['scope'] ?? null) === 'nodeAggregate',
+                $isLink,
             );
         }
         return $properties;

@@ -21,7 +21,10 @@ class NodeTypeManagerFactory implements NodeTypeManagerFactoryInterface
         return NodeTypeManager::createFromArrayConfiguration([
             'Neos.ContentRepository:Root' => [],
             'Neos.Neos:Sites' => ['superTypes' => ['Neos.ContentRepository:Root' => true]],
-            'Neos.Neos:Document' => ['properties' => ['title' => ['type' => 'string', 'ui' => $textField]]],
+            'Neos.Neos:Document' => [
+                'label' => "\${q(node).property('title')}",
+                'properties' => ['title' => ['type' => 'string', 'ui' => $textField]],
+            ],
             'Neos.Neos:Site' => ['superTypes' => ['Neos.Neos:Document' => true]],
             self::TEXT => [
                 'properties' => [
@@ -30,6 +33,10 @@ class NodeTypeManagerFactory implements NodeTypeManagerFactoryInterface
                         'type' => 'string',
                         'ui' => $textField,
                         'validation' => ['Neos.Neos/Validation/StringLengthValidator' => ['maximum' => 10]],
+                    ],
+                    'link' => [
+                        'type' => 'string',
+                        'ui' => ['inspector' => ['editor' => 'Neos.Neos/Inspector/Editors/LinkEditor']],
                     ],
                     'keyword' => ['type' => 'string', 'scope' => 'nodeAggregate', 'ui' => $textField],
                 ],

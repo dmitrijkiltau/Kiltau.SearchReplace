@@ -1,0 +1,14 @@
+##
+# Loaded into the list of the page filter
+#
+Kiltau.SearchReplace.SearchReplaceController.pages = Neos.Fusion:Component {
+  renderer = afx`
+    <Kiltau.SearchReplace:Component.PageChoices
+      page={page}
+      chosenPage={chosenPage}
+      pages={pages}
+      hasMore={hasMore}
+      isNotFound={isNotFound}
+    />
+  `
+}

@@ -12,6 +12,7 @@ enum Skipped: string
     case Missing = 'missing';
     case Changed = 'changed';
     case TooLong = 'tooLong';
+    case UnsafeLink = 'unsafeLink';
     case Denied = 'denied';
     case Failed = 'failed';
 }

@@ -13,12 +13,23 @@ Kiltau.SearchReplace.SearchReplaceController.index = Neos.Fusion:Component {
         site={site}
         languages={languages}
         sites={sites}
+        regex={regex}
+        linkTargets={linkTargets}
+        page={page}
+        nodeType={nodeType}
+        chosenPage={chosenPage}
+        nodeTypes={nodeTypes}
       />
       <div aria-live="polite">
         <Kiltau.ModuleUi:Component.Results>
           <Kiltau.SearchReplace:Component.LastReplacement @if={last} last={last}/>
+          <p @if={error} class="search-replace-warning" role="alert">
+            {I18n.translate('results.invalidExpression', null, [String.htmlSpecialChars(error)], 'Main', 'Kiltau.SearchReplace')}
+          </p>
           <Kiltau.SearchReplace:Component.Results
             @if={isSearched}
+            regex={regex}
+            linkTargets={linkTargets}
             query={query}
             replacement={replacement}
             replace={replace}

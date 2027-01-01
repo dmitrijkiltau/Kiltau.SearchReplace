@@ -1,0 +1,27 @@
+##
+# One value to choose from a long list of groups, the first entry stands for all of them
+#
+prototype(Kiltau.SearchReplace:Component.Select) < prototype(Neos.Fusion:Component) {
+  legend = ''
+  name = ''
+  emptyLabel = ''
+  /// list<array{label: string, options: array<string,string>}> the options are labels by value. Empty groups are left out.
+  groups = ${[]}
+  value = ''
+
+  renderer = afx`
+    <label class="search-replace-select">
+      <span>{props.legend}</span>
+      <select name={props.name}>
+        <option value="">{props.emptyLabel}</option>
+        <Neos.Fusion:Loop items={props.groups} itemName="group">
+          <optgroup @if={Array.length(group.options) > 0} label={group.label}>
+            <Neos.Fusion:Loop items={group.options} itemKey="optionValue" itemName="optionLabel">
+              <option value={optionValue} selected={optionValue == props.value}>{String.htmlSpecialChars(optionLabel)}</option>
+            </Neos.Fusion:Loop>
+          </optgroup>
+        </Neos.Fusion:Loop>
+      </select>
+    </label>
+  `
+}

@@ -29,6 +29,16 @@ class TextPropertyTest extends TestCase
         ], $properties);
     }
 
+    public function testKnowsAPropertyOfTheLinkEditorAsALink(): void
+    {
+        $link = ['inspector' => ['editor' => 'Neos.Neos/Inspector/Editors/LinkEditor']];
+
+        self::assertEquals([new TextProperty('target', false, isLink: true)], TextProperty::ofNodeType(['properties' => [
+            'target' => ['type' => 'string', 'ui' => $link],
+            'off' => ['type' => 'string', 'ui' => $link, 'options' => ['searchReplace' => ['enabled' => false]]],
+        ]]));
+    }
+
     public function testReadsTheMaximumLengthAndScope(): void
     {
         [$property] = TextProperty::ofNodeType(['properties' => ['title' => [

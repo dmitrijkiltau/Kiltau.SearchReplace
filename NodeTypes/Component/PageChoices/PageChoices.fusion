@@ -1,0 +1,31 @@
+##
+# The entries of the page filter, the first one stands for all pages
+#
+prototype(Kiltau.SearchReplace:Component.PageChoices) < prototype(Neos.Fusion:Component) {
+  /// the chosen page node aggregate id, empty for all
+  page = ''
+  /// the chosen page if the entries do not hold it, as FilterChoices.page() returns it
+  chosenPage = null
+  /// array<string,string> labels by node aggregate id
+  pages = ${{}}
+  hasMore = false
+  isNotFound = false
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.SearchReplace')}
+  }
+
+  renderer = afx`
+    <Kiltau.ModuleUi:Component.Choice name="moduleArguments[page]" optionValue="" label={private.i18n.id('form.page.all').translate()} isChecked={!props.page}/>
+    <Kiltau.ModuleUi:Component.Choice @if={props.chosenPage} name="moduleArguments[page]" optionValue={props.chosenPage.id} label={props.chosenPage.label} isChecked={true}/>
+    <Neos.Fusion:Loop items={props.pages} itemKey="optionValue" itemName="optionLabel">
+      <Kiltau.ModuleUi:Component.Choice name="moduleArguments[page]" optionValue={optionValue} label={optionLabel} isChecked={optionValue == props.page}/>
+    </Neos.Fusion:Loop>
+    <li @if={props.isNotFound} class="search-replace-page-filter__note" role="status">
+      {private.i18n.id('form.page.notFound').translate()}
+    </li>
+    <li @if={props.hasMore} class="search-replace-page-filter__note">
+      {private.i18n.id('form.page.more').translate()}
+    </li>
+  `
+}

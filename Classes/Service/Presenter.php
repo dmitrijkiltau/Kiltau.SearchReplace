@@ -71,17 +71,18 @@ class Presenter
         $allIndexes = array_map(static fn (Occurrence $occurrence) => $occurrence->index, $matches->occurrences);
         $exceedsTogether = $isReplacing && $property->maximumLength !== null && $property->exceedsMaximumLength(
             $matches->value,
-            TextMatcher::replace($matches->value, $property->isHtml, $term, $allIndexes)
+            TextMatcher::replace($matches->value, $property->isHtml, $term, $allIndexes, $property->isLink)
         );
 
         return array_map(function (Occurrence $occurrence) use ($term, $page, $matches, $node, $property, $isDocument, $label, $typeLabel, $exceedsTogether, $contentRepository, $isReplacing) {
-            $new = $isReplacing ? TextMatcher::replace($matches->value, $property->isHtml, $term, [$occurrence->index]) : null;
+            $new = $isReplacing ? TextMatcher::replace($matches->value, $property->isHtml, $term, [$occurrence->index], $property->isLink) : null;
             $problem = match (true) {
                 !$isReplacing => null,
                 !$matches->isEditable => 'denied',
                 $occurrence->crossesFormatting => 'formatting',
                 $new === $matches->value => 'unchanged',
                 $property->exceedsMaximumLength($matches->value, $new) => 'tooLong',
+                TextMatcher::addsUnsafeLink($matches->value, $new, $property->isHtml, $property->isLink) => 'unsafeLink',
                 default => null,
             };
             return [
@@ -99,10 +100,12 @@ class Presenter
                 'element' => $typeLabel === '' || $typeLabel === $label ? $label : $typeLabel . ' · ' . $label,
                 'isHidden' => !$isDocument && $this->isHidden($node),
                 'isShared' => $property->isShared,
+                'isLink' => $occurrence->isLink,
+                'linkText' => $occurrence->linkText,
                 'before' => $occurrence->before,
                 'text' => $occurrence->text,
                 'after' => $occurrence->after,
-                'replacement' => $term->replacement,
+                'replacement' => $occurrence->replacement,
             ];
         }, $matches->occurrences);
     }

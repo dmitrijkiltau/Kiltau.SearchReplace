@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Kiltau\SearchReplace\Controller;
 
+use Kiltau\SearchReplace\Domain\InvalidExpression;
 use Kiltau\SearchReplace\Domain\Replacement;
+use Kiltau\SearchReplace\Domain\Scope;
 use Kiltau\SearchReplace\Domain\SearchTerm;
 use Kiltau\SearchReplace\Service\ContentAccess;
 use Kiltau\SearchReplace\Service\ContentSearch;
+use Kiltau\SearchReplace\Service\FilterChoices;
 use Kiltau\SearchReplace\Service\Labels;
 use Kiltau\SearchReplace\Service\LastReplacement;
 use Kiltau\SearchReplace\Service\PersonalWorkspace;
@@ -15,6 +18,8 @@ use Kiltau\SearchReplace\Service\Presenter;
 use Kiltau\SearchReplace\Service\Replacer;
 use Neos\ContentRepository\Core\ContentRepository;
 use Neos\ContentRepository\Core\DimensionSpace\DimensionSpacePoint;
+use Neos\ContentRepository\Core\NodeType\NodeTypeName;
+use Neos\ContentRepository\Core\SharedModel\Node\NodeAggregateId;
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceStatus;
 use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
 use Neos\Flow\Annotations as Flow;
@@ -44,6 +49,9 @@ class SearchReplaceController extends AbstractModuleController
     protected ContentSearch $contentSearch;
 
     #[Flow\Inject]
+    protected FilterChoices $filterChoices;
+
+    #[Flow\Inject]
     protected Replacer $replacer;
 
     #[Flow\Inject]
@@ -69,9 +77,13 @@ class SearchReplaceController extends AbstractModuleController
         string $dimension = '',
         string $site = '',
         bool $replace = false,
+        bool $regex = false,
+        bool $linkTargets = false,
+        string $page = '',
+        string $nodeType = '',
     ): void {
         $contentRepository = $this->contentRepository();
-        $term = new SearchTerm($query, $replacement, $matchCase, $wholeWords);
+        $term = new SearchTerm($query, $replacement, $matchCase, $wholeWords, $regex, $linkTargets);
         $languages = array_map(
             fn (DimensionSpacePoint $point) => $this->labels->language($contentRepository, $point),
             $this->contentAccess->dimensions($contentRepository)
@@ -83,27 +95,33 @@ class SearchReplaceController extends AbstractModuleController
         $dimension = isset($languages[$dimension]) ? $dimension : '';
         $site = isset($sites[$site]) ? $site : '';
 
+        $workspace = $this->personalWorkspace->prepare($contentRepository);
+        $chosenPage = $page === '' ? null : $this->filterChoices->page($contentRepository, $workspace->workspaceName, $page);
+        $page = $chosenPage['id'] ?? '';
+        $nodeTypes = $this->filterChoices->nodeTypes($contentRepository);
+        $nodeType = isset($nodeTypes['document'][$nodeType]) || isset($nodeTypes['content'][$nodeType]) ? $nodeType : '';
+
         $pages = [];
         $result = null;
-        $isOutdated = false;
-        if (!$term->isEmpty()) {
-            $workspace = $this->personalWorkspace->prepare($contentRepository);
-            $isOutdated = $workspace->status === WorkspaceStatus::OUTDATED;
-            $result = $this->contentSearch->search(
-                $contentRepository,
-                $workspace->workspaceName,
-                $term,
-                $dimension === '' ? null : $dimension,
-                $site === '' ? null : $site,
-            );
-            $pages = $this->presenter->pages($contentRepository, $workspace->workspaceName, $term, $result, $replace);
+        $error = $term->error();
+        if (!$term->isEmpty() && $error === null) {
+            try {
+                $result = $this->contentSearch->search($contentRepository, $workspace->workspaceName, $term, new Scope(
+                    $dimension === '' ? null : $dimension,
+                    $site === '' ? null : $site,
+                    $page === '' ? null : NodeAggregateId::fromString($page),
+                    $nodeType === '' ? null : NodeTypeName::fromString($nodeType),
+                ));
+                $pages = $this->presenter->pages($contentRepository, $workspace->workspaceName, $term, $result, $replace);
+            } catch (InvalidExpression $exception) {
+                $result = null;
+                $error = $exception->getMessage();
+            }
         }
 
-        // the workspace is only asked for once there is something to undo
         $last = null;
         if ($this->lastReplacement->has($contentRepository->id)) {
-            $workspaceName = $this->personalWorkspace->prepare($contentRepository)->workspaceName;
-            $found = $this->lastReplacement->find($contentRepository->id, $workspaceName);
+            $found = $this->lastReplacement->find($contentRepository->id, $workspace->workspaceName);
             $last = $found === null ? null : $this->presenter->lastReplacement($found);
         }
 
@@ -118,11 +136,44 @@ class SearchReplaceController extends AbstractModuleController
             'site' => $site,
             'languages' => $languages,
             'sites' => $sites,
+            'regex' => $regex,
+            'linkTargets' => $linkTargets,
+            'page' => $page,
+            'nodeType' => $nodeType,
+            'chosenPage' => $chosenPage,
+            'nodeTypes' => $nodeTypes,
+            'error' => $error,
             'isSearched' => $result !== null,
-            'isOutdated' => $isOutdated,
+            'isOutdated' => $workspace->status === WorkspaceStatus::OUTDATED,
             'pages' => $pages,
             'count' => $result?->count ?? 0,
             'isTruncated' => $result?->isTruncated ?? false,
+        ]);
+    }
+
+    /**
+     * The pages to limit a search to. Loaded by htmx into the sidebar.
+     *
+     * @param string $find part of a title, empty for the first pages of the tree
+     * @param string $page the chosen one, which stays listed
+     */
+    public function pagesAction(string $find = '', string $page = ''): void
+    {
+        $contentRepository = $this->contentRepository();
+        $workspaceName = $this->personalWorkspace->prepare($contentRepository)->workspaceName;
+        $find = trim($find);
+        $choices = $find === ''
+            ? $this->filterChoices->pageTree($contentRepository, $workspaceName)
+            : $this->filterChoices->findPages($contentRepository, $workspaceName, $find);
+        $chosenPage = $page === '' ? null : $this->filterChoices->page($contentRepository, $workspaceName, $page);
+
+        $this->view->assignMultiple([
+            'page' => $chosenPage['id'] ?? '',
+            // listed on its own only if the choices do not hold it
+            'chosenPage' => isset($choices['pages'][$page]) ? null : $chosenPage,
+            'pages' => $choices['pages'],
+            'hasMore' => $choices['hasMore'],
+            'isNotFound' => $choices['pages'] === [],
         ]);
     }
 
@@ -143,10 +194,16 @@ class SearchReplaceController extends AbstractModuleController
         bool $matchCase = false,
         bool $wholeWords = false,
         array $matches = [],
+        bool $regex = false,
+        bool $linkTargets = false,
     ): void {
         $this->requirePost();
         $contentRepository = $this->contentRepository();
-        $term = new SearchTerm($query, $replacement, $matchCase, $wholeWords);
+        $term = new SearchTerm($query, $replacement, $matchCase, $wholeWords, $regex, $linkTargets);
+        // a preview is only offered for an expression that works
+        if ($term->error() !== null) {
+            $this->throwStatus(400);
+        }
         $workspaceName = $this->personalWorkspace->prepare($contentRepository)->workspaceName;
         $outcomes = $this->replacer->replace($contentRepository, $workspaceName, $term, $matches);
 

@@ -7,6 +7,8 @@ prototype(Kiltau.SearchReplace:Component.Results) < prototype(Neos.Fusion:Compon
   replace = false
   matchCase = false
   wholeWords = false
+  regex = false
+  linkTargets = false
   pages = ${[]}
   count = 0
   isTruncated = false
@@ -37,6 +39,8 @@ prototype(Kiltau.SearchReplace:Component.Results) < prototype(Neos.Fusion:Compon
       <input @if={props.replace} type="hidden" name="moduleArguments[replacement]" value={props.replacement}/>
       <input @if={props.replace} type="hidden" name="moduleArguments[matchCase]" value={props.matchCase ? '1' : '0'}/>
       <input @if={props.replace} type="hidden" name="moduleArguments[wholeWords]" value={props.wholeWords ? '1' : '0'}/>
+      <input @if={props.replace} type="hidden" name="moduleArguments[regex]" value={props.regex ? '1' : '0'}/>
+      <input @if={props.replace} type="hidden" name="moduleArguments[linkTargets]" value={props.linkTargets ? '1' : '0'}/>
 
       <p @if={props.isTruncated} class="search-replace-warning">
         {private.i18n.id('results.truncated').arguments([props.count]).translate()}

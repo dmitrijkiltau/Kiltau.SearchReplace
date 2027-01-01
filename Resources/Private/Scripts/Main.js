@@ -84,7 +84,7 @@ document.addEventListener("input", ({ target }) => {
 
 document.addEventListener("change", ({ target }) => {
 	// the options apply at once
-	if (target.closest(".search-replace-form") && target.matches('input[type="checkbox"], input[type="radio"]')) {
+	if (target.closest(".search-replace-form") && target.matches('input[type="checkbox"], input[type="radio"], select')) {
 		if (target.classList.contains("search-replace-mode") && target.checked) {
 			fit();
 			document.getElementById("search-replace-replacement").focus();
@@ -107,7 +107,7 @@ document.addEventListener("change", ({ target }) => {
 	update();
 });
 
-// on narrow screens language and site are only shown on request
+// on narrow screens the filters are only shown on request
 document.addEventListener("click", ({ target }) => {
 	const toggle = target.closest(".search-replace-facets-toggle");
 	const facets = toggle && document.getElementById(toggle.getAttribute("aria-controls"));
@@ -120,7 +120,7 @@ document.addEventListener("click", ({ target }) => {
 // A new preview of the same search, such as for another replacement, keeps what was deselected
 let deselected = null;
 const searchOf = (preview) =>
-	JSON.stringify(["query", "matchCase", "wholeWords"].map((name) => field(preview, name).value));
+	JSON.stringify(["query", "matchCase", "wholeWords", "regex"].map((name) => field(preview, name).value));
 const replacingPreview = () => document.querySelector(".search-replace-preview[hx-post]");
 
 document.addEventListener("htmx:beforeSwap", () => {
@@ -140,6 +140,15 @@ document.addEventListener("htmx:afterSettle", () => {
 	}
 	update();
 	fit();
+});
+
+// the chosen page can be far down in its list
+document.addEventListener("htmx:afterSettle", ({ detail: { target } }) => {
+	const chosen = target.id === "search-replace-page-choices" && target.querySelector("input:checked")?.closest("li");
+	if (chosen) {
+		const offset = chosen.getBoundingClientRect().top - target.getBoundingClientRect().top;
+		target.scrollTop += offset - (target.clientHeight - chosen.offsetHeight) / 2;
+	}
 });
 
 // htmx enables the button again once a request is done

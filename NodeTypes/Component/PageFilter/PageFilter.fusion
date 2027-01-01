@@ -1,0 +1,46 @@
+##
+# Limits a search to a page and those below it. The list is loaded on its own, and again while a title is typed.
+#
+prototype(Kiltau.SearchReplace:Component.PageFilter) < prototype(Neos.Fusion:Component) {
+  /// the chosen page node aggregate id, empty for all
+  page = ''
+  /// as FilterChoices.page() returns it
+  chosenPage = null
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.SearchReplace')}
+    pagesUri = Neos.Fusion:ActionUri {
+      action = 'pages'
+      format = 'htmx'
+    }
+  }
+
+  renderer = afx`
+    <fieldset class="ui-facet search-replace-page-filter">
+      <legend>{private.i18n.id('form.page').translate()}</legend>
+      <!-- not part of the search form, so that neither Enter nor the search sends it -->
+      <input
+        type="search"
+        form="search-replace-none"
+        name="moduleArguments[find]"
+        autocomplete="off"
+        placeholder={private.i18n.id('form.page.find').translate()}
+        aria-label={private.i18n.id('form.page.find').translate()}
+        aria-controls="search-replace-page-choices"
+        hx-get={private.pagesUri}
+        hx-trigger="input changed delay:300ms, search"
+        hx-target="#search-replace-page-choices"
+        hx-include="[name='moduleArguments[page]']:checked"
+        hx-sync="#search-replace-page-choices:replace"
+      />
+      <ul
+        id="search-replace-page-choices"
+        hx-get={private.pagesUri}
+        hx-trigger="load"
+        hx-include="[name='moduleArguments[page]']:checked"
+      >
+        <Kiltau.SearchReplace:Component.PageChoices page={props.page} chosenPage={props.chosenPage}/>
+      </ul>
+    </fieldset>
+  `
+}

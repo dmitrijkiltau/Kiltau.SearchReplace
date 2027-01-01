@@ -234,6 +234,86 @@
         <source>Last replacement: “{0}” deleted, matches: {1}.</source>
         <target state="translated">Letzte Ersetzung: „{0}“ gelöscht, Treffer: {1}.</target>
       </trans-unit>
+
+      <trans-unit id="form.regex" xml:space="preserve">
+        <source>Regular expression</source>
+        <target state="translated">Regulärer Ausdruck</target>
+      </trans-unit>
+
+      <trans-unit id="form.linkTargets" xml:space="preserve">
+        <source>Link targets</source>
+        <target state="translated">Linkziele</target>
+      </trans-unit>
+
+      <trans-unit id="form.groups" xml:space="preserve">
+        <source>$1 or ${name} inserts a group, $$ a dollar sign</source>
+        <target state="translated">$1 oder ${name} fügt eine Gruppe ein, $$ ein Dollarzeichen</target>
+      </trans-unit>
+
+      <trans-unit id="form.page" xml:space="preserve">
+        <source>Page and subpages</source>
+        <target state="translated">Seite mit Unterseiten</target>
+      </trans-unit>
+
+      <trans-unit id="form.page.all" xml:space="preserve">
+        <source>All pages</source>
+        <target state="translated">Alle Seiten</target>
+      </trans-unit>
+
+      <trans-unit id="form.nodeType" xml:space="preserve">
+        <source>Element type</source>
+        <target state="translated">Elementtyp</target>
+      </trans-unit>
+
+      <trans-unit id="form.nodeType.all" xml:space="preserve">
+        <source>All types</source>
+        <target state="translated">Alle Typen</target>
+      </trans-unit>
+
+      <trans-unit id="link" xml:space="preserve">
+        <source>Link</source>
+        <target state="translated">Link</target>
+      </trans-unit>
+
+      <trans-unit id="note.unsafeLink" xml:space="preserve">
+        <source>Would create a link that runs code</source>
+        <target state="translated">Ergäbe einen Link, der Code ausführt</target>
+      </trans-unit>
+
+      <trans-unit id="skipped.unsafeLink" xml:space="preserve">
+        <source>Would create a link that runs code</source>
+        <target state="translated">Ergäbe einen Link, der Code ausführt</target>
+      </trans-unit>
+
+      <trans-unit id="results.invalidExpression" xml:space="preserve">
+        <source>The regular expression cannot be used: {0}</source>
+        <target state="translated">Der reguläre Ausdruck kann nicht verwendet werden: {0}</target>
+      </trans-unit>
+
+      <trans-unit id="form.page.find" xml:space="preserve">
+        <source>Find a page by title</source>
+        <target state="translated">Seite nach Titel suchen</target>
+      </trans-unit>
+
+      <trans-unit id="form.page.notFound" xml:space="preserve">
+        <source>No page found</source>
+        <target state="translated">Keine Seite gefunden</target>
+      </trans-unit>
+
+      <trans-unit id="form.page.more" xml:space="preserve">
+        <source>There are more pages. Find them by title.</source>
+        <target state="translated">Es gibt weitere Seiten. Sie lassen sich nach Titel suchen.</target>
+      </trans-unit>
+
+      <trans-unit id="form.nodeType.document" xml:space="preserve">
+        <source>Page types</source>
+        <target state="translated">Seitentypen</target>
+      </trans-unit>
+
+      <trans-unit id="form.nodeType.content" xml:space="preserve">
+        <source>Content types</source>
+        <target state="translated">Inhaltstypen</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

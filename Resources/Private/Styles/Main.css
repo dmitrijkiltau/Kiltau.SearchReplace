@@ -91,6 +91,59 @@
     display: none;
   }
 
+  /* how to use groups, while an expression is replaced */
+  .search-replace-hint {
+    display: none;
+    margin: 0 0 var(--spacing-Half);
+    color: var(--textSubtleLight);
+    font-size: 12px;
+  }
+
+  &:has(.search-replace-mode:checked):has(.search-replace-regex:checked) .search-replace-hint {
+    display: block;
+  }
+
+  .search-replace-select {
+    display: block;
+    margin: 0 0 var(--spacing-Full);
+
+    /* like the headings of the other filters */
+    span {
+      display: block;
+      margin-bottom: var(--spacing-Half);
+      padding-left: var(--text-inset);
+      color: var(--textSubtleLight);
+      font-size: 12px;
+      line-height: 20px;
+      text-transform: uppercase;
+    }
+
+    select {
+      width: 100%;
+      margin: 0;
+    }
+  }
+
+  .search-replace-page-filter {
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0 0 var(--spacing-Half);
+    }
+
+    /* the filters below stay in reach */
+    ul {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+  }
+
+  .search-replace-page-filter__note {
+    padding: var(--spacing-Half);
+    color: var(--textSubtleLight);
+    font-size: 12px;
+  }
+
   .search-replace-form__submit {
     width: 100%;
     margin: var(--spacing-Half) 0 calc(var(--spacing-Full) + var(--spacing-Half));
@@ -249,6 +302,11 @@
   overflow-wrap: anywhere;
 }
 
+.search-replace-match__link {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+
 .search-replace-match__text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -301,7 +359,7 @@
 }
 
 @media (max-width: 767px) {
-  /* language and site only on request, the search itself stays */
+  /* the filters only on request, the search itself stays */
   .neos.neos-module .search-replace-form {
     .search-replace-facets-toggle {
       display: inline-flex;

@@ -6,6 +6,7 @@ namespace Kiltau\SearchReplace\Tests\Functional;
 
 use Kiltau\SearchReplace\Domain\Outcome;
 use Kiltau\SearchReplace\Domain\Replacement;
+use Kiltau\SearchReplace\Domain\Scope;
 use Kiltau\SearchReplace\Domain\SearchTerm;
 use Kiltau\SearchReplace\Domain\Selection;
 use Kiltau\SearchReplace\Domain\Skipped;
@@ -59,7 +60,7 @@ class ReplacerTest extends ContentRepositoryTestCase
             $this->contentRepository,
             $this->workspace,
             $term,
-            $language === null ? null : $this->dimension($language)->hash,
+            new Scope($language === null ? null : $this->dimension($language)->hash),
         );
         $ids = [];
         foreach ($result->pages as $page) {

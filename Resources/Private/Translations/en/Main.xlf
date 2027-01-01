@@ -187,6 +187,70 @@
       <trans-unit id="last.deleted" xml:space="preserve">
         <source>Last replacement: “{0}” deleted, matches: {1}.</source>
       </trans-unit>
+
+      <trans-unit id="form.regex" xml:space="preserve">
+        <source>Regular expression</source>
+      </trans-unit>
+
+      <trans-unit id="form.linkTargets" xml:space="preserve">
+        <source>Link targets</source>
+      </trans-unit>
+
+      <trans-unit id="form.groups" xml:space="preserve">
+        <source>$1 or ${name} inserts a group, $$ a dollar sign</source>
+      </trans-unit>
+
+      <trans-unit id="form.page" xml:space="preserve">
+        <source>Page and subpages</source>
+      </trans-unit>
+
+      <trans-unit id="form.page.all" xml:space="preserve">
+        <source>All pages</source>
+      </trans-unit>
+
+      <trans-unit id="form.nodeType" xml:space="preserve">
+        <source>Element type</source>
+      </trans-unit>
+
+      <trans-unit id="form.nodeType.all" xml:space="preserve">
+        <source>All types</source>
+      </trans-unit>
+
+      <trans-unit id="link" xml:space="preserve">
+        <source>Link</source>
+      </trans-unit>
+
+      <trans-unit id="note.unsafeLink" xml:space="preserve">
+        <source>Would create a link that runs code</source>
+      </trans-unit>
+
+      <trans-unit id="skipped.unsafeLink" xml:space="preserve">
+        <source>Would create a link that runs code</source>
+      </trans-unit>
+
+      <trans-unit id="results.invalidExpression" xml:space="preserve">
+        <source>The regular expression cannot be used: {0}</source>
+      </trans-unit>
+
+      <trans-unit id="form.page.find" xml:space="preserve">
+        <source>Find a page by title</source>
+      </trans-unit>
+
+      <trans-unit id="form.page.notFound" xml:space="preserve">
+        <source>No page found</source>
+      </trans-unit>
+
+      <trans-unit id="form.page.more" xml:space="preserve">
+        <source>There are more pages. Find them by title.</source>
+      </trans-unit>
+
+      <trans-unit id="form.nodeType.document" xml:space="preserve">
+        <source>Page types</source>
+      </trans-unit>
+
+      <trans-unit id="form.nodeType.content" xml:space="preserve">
+        <source>Content types</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>
